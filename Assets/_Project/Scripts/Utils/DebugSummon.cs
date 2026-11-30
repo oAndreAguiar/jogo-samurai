@@ -57,6 +57,11 @@ public class DebugSummon : MonoBehaviour
             spawner.DamageEnemy(current, current.CurrentHealth + 1f);
             return null;
         }
-        return spawner.SpawnSpecific(data);
+        // Nasce perto, na frente do jogador (dentro da tela), para o teste ser imediato
+        Enemy enemy = spawner.SpawnSpecific(data);
+        Vector3 near = spawner.Player.position + new Vector3(Random.Range(-3f, 3f), 0f, 6f);
+        near.y = spawner.SampleGroundHeight(near);
+        enemy.GroundPosition = near;
+        return enemy;
     }
 }
