@@ -74,7 +74,9 @@ public class EnemyMovementSystem : MonoBehaviour
             float distSqr = toPlayer.sqrMagnitude;
             // Inimigos grandes param mais longe (o corpo deles é maior)
             float stop = settings.stopDistance + enemy.BodyRadius;
-            if (distSqr > stop * stop)
+            // Arremessando: fica parado no lugar até a animação acabar
+            bool casting = enemy.IsCasting;
+            if (distSqr > stop * stop && !casting)
             {
                 velocity = toPlayer / Mathf.Sqrt(distSqr) * enemy.Data.moveSpeed * enemy.SpeedMultiplier;
             }
@@ -84,7 +86,10 @@ public class EnemyMovementSystem : MonoBehaviour
             bool touching = distSqr <= touch * touch;
 
             // 2) Separação: empurra para longe dos vizinhos muito próximos
-            velocity += ComputeSeparation(i, pos, radius, radiusSqr) * settings.separationStrength;
+            if (!casting)
+            {
+                velocity += ComputeSeparation(i, pos, radius, radiusSqr) * settings.separationStrength;
+            }
 
             // 3) Anda, respeitando paredes e seguindo a altura do chão
             Vector3 step = velocity * dt;

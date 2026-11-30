@@ -21,6 +21,7 @@ public class PlayerHealth : MonoBehaviour
     public float CurrentHealth { get; private set; }
     public float MaxHealth => stats.maxHealth + bonusMaxHealth;
     public bool IsDead { get; private set; }
+    public bool IsInvulnerable => invulnerableTimer > 0f;
 
     private float invulnerableTimer;
     private float bonusMaxHealth;

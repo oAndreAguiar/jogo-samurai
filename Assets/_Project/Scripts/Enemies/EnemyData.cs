@@ -53,6 +53,9 @@ public class EnemyData : ScriptableObject
     [Tooltip("Dano causado ao jogador quando encosta nele.")]
     public float contactDamage = 10f;
 
+    [Tooltip("Opcional: ataque à distância (ex.: arremessar a lanterna).")]
+    public EnemyRangedAttack rangedAttack;
+
     [Header("Recompensa")]
     [Tooltip("Experiência da joia que o inimigo derruba ao morrer.")]
     public int xpValue = 1;

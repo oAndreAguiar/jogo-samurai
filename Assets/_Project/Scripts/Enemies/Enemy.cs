@@ -42,16 +42,29 @@ public class Enemy : MonoBehaviour
 
     private float flashTimer;
 
+    // ---- Ataque à distância (só quando o EnemyData tem "rangedAttack") ----
+    // Tempo até poder arremessar de novo
+    public float RangedCooldown { get; set; }
+    // Já começou o arremesso mas o projétil ainda não saiu da mão
+    public bool RangedPending { get; set; }
+
     // ---- Animação (só quando o EnemyData tem "animations") ----
-    private enum AnimState { Walk, Idle, Attack, Hurt, Death }
+    private enum AnimState { Walk, Idle, Attack, Hurt, Death, Cast }
     private EnemyAnimationSet anims;
     private AnimState animState;
     private SpriteClip clip;
     private float clipTime;
     private Sprite shownSprite;
+    private SpriteClip castClip;
 
     // Está tocando a animação de morte (já saiu da lista de inimigos ativos)
     public bool IsDying => animState == AnimState.Death && anims != null;
+
+    // Está no meio do arremesso (fica parado enquanto isso)
+    public bool IsCasting => anims != null && animState == AnimState.Cast && clipTime < clip.Duration;
+
+    // Tempo desde o começo do arremesso (-1 se não está arremessando)
+    public float CastTime => anims != null && animState == AnimState.Cast ? clipTime : -1f;
 
     public void Setup(SpriteRenderer renderer)
     {
@@ -73,6 +86,8 @@ public class Enemy : MonoBehaviour
         flashTimer = 0f;
         OrbitImmuneUntil = 0f;
         SpeedMultiplier = 1f;
+        RangedCooldown = data.rangedAttack != null ? data.rangedAttack.firstDelay : 0f;
+        RangedPending = false;
         MaxHealth = data.maxHealth * healthMultiplier;
         CurrentHealth = MaxHealth;
         GroundHeight = groundPosition.y;
@@ -97,7 +112,7 @@ public class Enemy : MonoBehaviour
         spriteRenderer.color = FlashColor;
         bool killed = CurrentHealth <= 0f;
         // Dano: só recomeça se não estiver no meio de um ataque ou de outro dano
-        if (!killed && anims != null && animState != AnimState.Attack && animState != AnimState.Hurt)
+        if (!killed && anims != null && animState != AnimState.Attack && animState != AnimState.Hurt && !IsCasting)
         {
             Play(AnimState.Hurt);
         }
@@ -139,7 +154,7 @@ public class Enemy : MonoBehaviour
         clipTime += deltaTime;
 
         bool oneShotDone = clipTime >= clip.Duration;
-        bool busy = (animState == AnimState.Attack || animState == AnimState.Hurt) && !oneShotDone;
+        bool busy = (animState == AnimState.Attack || animState == AnimState.Hurt || animState == AnimState.Cast) && !oneShotDone;
         if (!busy)
         {
             if (touchingPlayer)
@@ -165,10 +180,21 @@ public class Enemy : MonoBehaviour
     /// <summary>Toca o ataque agora (ex.: golpe especial do boss).</summary>
     public void PlayAttack()
     {
-        if (anims != null && animState != AnimState.Death)
+        if (anims != null && animState != AnimState.Death && !IsCasting)
         {
             Play(AnimState.Attack);
         }
+    }
+
+    /// <summary>Começa o arremesso com a animação dada (o inimigo para até ela acabar).</summary>
+    public void StartCast(SpriteClip throwClip)
+    {
+        if (anims == null || animState == AnimState.Death || throwClip == null || throwClip.IsEmpty)
+        {
+            return;
+        }
+        castClip = throwClip;
+        Play(AnimState.Cast);
     }
 
     /// <summary>Começa a animação de morte. Devolve false se o inimigo não tem animação de morte.</summary>
@@ -202,6 +228,7 @@ public class Enemy : MonoBehaviour
             case AnimState.Attack: clip = anims.attack; break;
             case AnimState.Hurt: clip = anims.hurt; break;
             case AnimState.Death: clip = anims.death; break;
+            case AnimState.Cast: clip = castClip; break;
             default: clip = anims.walk; break;
         }
         if (clip.IsEmpty)
