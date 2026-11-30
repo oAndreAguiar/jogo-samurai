@@ -16,6 +16,9 @@ public class HordeSpawner : MonoBehaviour
     [Tooltip("Camadas consideradas chão (para os inimigos nascerem em cima dos blocos).")]
     [SerializeField] private LayerMask groundMask = ~0;
 
+    [Tooltip("Metade do tamanho do mapa em metros: inimigos não nascem fora dele.")]
+    [SerializeField] private float mapHalfSize = 48f;
+
     // Avisos para outros sistemas (combate, contadores, etc.)
     public event Action<Enemy> EnemySpawned;
     public event Action<Enemy> EnemyDespawned;
@@ -244,6 +247,7 @@ public class HordeSpawner : MonoBehaviour
             position = player.position + direction * distance;
         }
 
+        position = ClampToMap(position);
         position.y = SampleGroundHeight(position);
 
         // Caiu em cima de uma construção (telhado)? Gira um pouco o ângulo e tenta de novo
@@ -251,9 +255,17 @@ public class HordeSpawner : MonoBehaviour
         {
             radians += 25f * Mathf.Deg2Rad;
             direction = new Vector3(Mathf.Cos(radians), 0f, Mathf.Sin(radians));
-            position = player.position + direction * distance;
+            position = ClampToMap(player.position + direction * distance);
             position.y = SampleGroundHeight(position);
         }
+        return position;
+    }
+
+    // Mantém o ponto dentro do chão do mapa
+    private Vector3 ClampToMap(Vector3 position)
+    {
+        position.x = Mathf.Clamp(position.x, -mapHalfSize, mapHalfSize);
+        position.z = Mathf.Clamp(position.z, -mapHalfSize, mapHalfSize);
         return position;
     }
 

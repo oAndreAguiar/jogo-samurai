@@ -59,6 +59,14 @@ public static class EnvironmentSetup
         Street(streets, "CrossStreet", new Vector3(0f, 0.015f, 0f), new Vector2(92f, 5f), dirt);
         Street(streets, "ShrinePath", new Vector3(0f, 0.025f, 26f), new Vector2(10f, 8f), stone);
 
+        // ---- Bordas do mapa: paredes invisíveis (o chão vai de -50 a +50) ----
+        Transform bounds = Child(village, "MapBounds");
+        const float half = 50f;
+        BoundsWall(bounds, "North", new Vector3(0f, 0f, half + 0.5f), new Vector3(half * 2f + 2f, 6f, 1f));
+        BoundsWall(bounds, "South", new Vector3(0f, 0f, -half - 0.5f), new Vector3(half * 2f + 2f, 6f, 1f));
+        BoundsWall(bounds, "East", new Vector3(half + 0.5f, 0f, 0f), new Vector3(1f, 6f, half * 2f + 2f));
+        BoundsWall(bounds, "West", new Vector3(-half - 0.5f, 0f, 0f), new Vector3(1f, 6f, half * 2f + 2f));
+
         // ---- Canal (leste-oeste, ao sul) com ponte na rua principal ----
         Transform water = Child(village, "Water");
         const float canalZ = -32f;
@@ -188,6 +196,18 @@ public static class EnvironmentSetup
         Street(parent, name, center, size, material, 3f);
     }
 
+    // Parede invisível na borda do mapa
+    private static void BoundsWall(Transform parent, string name, Vector3 position, Vector3 size)
+    {
+        GameObject wall = new GameObject("Bounds_" + name);
+        wall.transform.SetParent(parent, false);
+        wall.transform.position = position;
+        BoxCollider box = wall.AddComponent<BoxCollider>();
+        box.size = size;
+        box.center = new Vector3(0f, size.y * 0.5f, 0f);
+        wall.isStatic = true;
+    }
+
     // Caixa invisível ao longo do canal, de xMin a xMax
     private static void CanalWall(Transform parent, string name, float xMin, float xMax, float z)
     {
@@ -229,9 +249,12 @@ public static class EnvironmentSetup
         Sprite s = Load<Sprite>("Env_" + sprite);
         float width = s.rect.width / BuildingPpu;
         // A base desenhada (3/4) ocupa mais ou menos metade da altura do desenho em profundidade
-        float depth = Mathf.Max(1f, width * 0.45f);
+        float height = s.rect.height / BuildingPpu;
+        // A base do desenho (3/4) ocupa ~metade de baixo da imagem; com a câmera a 50°,
+        // cada metro da imagem vira ~1,3 m de chão em profundidade
+        float depth = Mathf.Max(1f, height * 0.62f);
         BoxCollider box = root.AddComponent<BoxCollider>();
-        box.size = new Vector3(width * 0.82f, colliderHeight, depth);
+        box.size = new Vector3(width * 0.92f, colliderHeight, depth);
         box.center = new Vector3(0f, colliderHeight * 0.5f, depth * 0.5f);
         root.isStatic = true;
     }
