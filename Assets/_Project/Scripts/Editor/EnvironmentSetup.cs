@@ -59,6 +59,21 @@ public static class EnvironmentSetup
         Street(streets, "CrossStreet", new Vector3(0f, 0.015f, 0f), new Vector2(92f, 5f), dirt);
         Street(streets, "ShrinePath", new Vector3(0f, 0.025f, 26f), new Vector2(10f, 8f), stone);
 
+        // ---- Canal (leste-oeste, ao sul) com ponte na rua principal ----
+        Transform water = Child(village, "Water");
+        const float canalZ = -32f;
+        const float canalWidth = 6f;
+        Material canal = StreetMaterial("M_Canal", "Env_Ground_CanalStraight");
+        Street(water, "Canal", new Vector3(0f, 0.03f, canalZ), new Vector2(100f, canalWidth), canal, canalWidth);
+        // Paredes invisíveis na água (não dá para atravessar a nado), com passagem na ponte
+        const float bridgeGap = 1.8f;
+        CanalWall(water, "CanalWall_West", -50f, -bridgeGap, canalZ);
+        CanalWall(water, "CanalWall_East", bridgeGap, 50f, canalZ);
+        // Ponte vertical sobre o canal: pé na margem sul, desenhada por baixo dos personagens
+        GameObject bridge = Place(water, "Bridge_Vertical", new Vector3(0f, 0f, canalZ - 4f), faceCamera, 42f);
+        bridge.GetComponentInChildren<SpriteRenderer>().sortingOrder = -5;
+        bridge.isStatic = true;
+
         // ---- Construções (com colisão na base) ----
         Transform buildings = Child(village, "Buildings");
         Building(buildings, "House_Blue1", new Vector3(-10f, 0f, 8f), faceCamera, 3.5f);
@@ -115,7 +130,7 @@ public static class EnvironmentSetup
         Prop(props, "Plant_Pot1", new Vector3(26f, 0f, -18f), faceCamera, PropPpu, 0f);
         Prop(props, "Rocks", new Vector3(20f, 0f, -7f), faceCamera, PropPpu, 0.6f);
         Prop(props, "Rocks", new Vector3(-24f, 0f, 17f), faceCamera, PropPpu, 0.6f);
-        Prop(props, "Rocks", new Vector3(31f, 0f, -31f), faceCamera, PropPpu, 0.6f);
+        Prop(props, "Rocks", new Vector3(34f, 0f, -26f), faceCamera, PropPpu, 0.6f);
 
         // ---- Ordem de desenho pelo pé (quem está atrás de uma casa fica escondido) ----
         GraphicsSettings.transparencySortMode = TransparencySortMode.CustomAxis;
@@ -170,6 +185,24 @@ public static class EnvironmentSetup
 
     private static void Street(Transform parent, string name, Vector3 center, Vector2 size, Material material)
     {
+        Street(parent, name, center, size, material, 3f);
+    }
+
+    // Caixa invisível ao longo do canal, de xMin a xMax
+    private static void CanalWall(Transform parent, string name, float xMin, float xMax, float z)
+    {
+        GameObject wall = new GameObject(name);
+        wall.transform.SetParent(parent, false);
+        wall.transform.position = new Vector3((xMin + xMax) * 0.5f, 0f, z);
+        BoxCollider box = wall.AddComponent<BoxCollider>();
+        box.size = new Vector3(xMax - xMin, 1.5f, 4.4f);
+        box.center = new Vector3(0f, 0.75f, 0f);
+        wall.isStatic = true;
+    }
+
+    // tileSize: metros que um ladrilho da textura ocupa no chão
+    private static void Street(Transform parent, string name, Vector3 center, Vector2 size, Material material, float tileSize)
+    {
         GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
         quad.name = name;
         Object.DestroyImmediate(quad.GetComponent<Collider>()); // a rua é só visual; o chão já tem colisão
@@ -180,7 +213,7 @@ public static class EnvironmentSetup
         MeshRenderer mr = quad.GetComponent<MeshRenderer>();
         // Cada rua com o próprio material para o ladrilho acompanhar o tamanho (um a cada 3 m)
         Material instance = new Material(material) { name = material.name + "_" + name };
-        instance.SetTextureScale("_BaseMap", new Vector2(size.x / 3f, size.y / 3f));
+        instance.SetTextureScale("_BaseMap", new Vector2(size.x / tileSize, size.y / tileSize));
         string path = Root + "/Materials/" + instance.name + ".mat";
         AssetDatabase.DeleteAsset(path);
         AssetDatabase.CreateAsset(instance, path);
@@ -239,7 +272,8 @@ public static class EnvironmentSetup
     private static void ImportGroundTextures()
     {
         foreach (string name in new[] { "Env_Ground_Grass", "Env_Ground_DirtPlain", "Env_Ground_StonePlain",
-                                         "Env_Ground_Dirt", "Env_Ground_Stone", "Env_Ground_GrassDirt", "Env_Ground_Canal" })
+                                         "Env_Ground_Dirt", "Env_Ground_Stone", "Env_Ground_GrassDirt", "Env_Ground_Canal",
+                                         "Env_Ground_CanalStraight", "Env_Ground_CanalVertical" })
         {
             string path = EnvDir + "/" + name + ".png";
             AssetDatabase.ImportAsset(path);
@@ -264,7 +298,7 @@ public static class EnvironmentSetup
             string path = EnvDir + "/" + name + ".png";
             AssetDatabase.ImportAsset(path);
             TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            bool small = name.Contains("Lantern") || name.Contains("Bench") || name.Contains("Plant") || name.Contains("Rocks") || name.Contains("Cart");
+            bool small = name.Contains("Bridge_") || name.Contains("Lantern") || name.Contains("Bench") || name.Contains("Plant") || name.Contains("Rocks") || name.Contains("Cart");
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = small ? PropPpu : BuildingPpu;
