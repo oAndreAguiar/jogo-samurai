@@ -133,7 +133,7 @@ Inspirado na tela de seleção do Pokébonk:
 - Versionamento: Git + GitHub, com **Git LFS** para imagens, áudio e modelos.
 - Builds: só WebGL, com compressão Gzip e fallback de descompressão (funciona em qualquer servidor), hospedado no itch.io.
   - Gerar: menu **JogoJapones > Build > WebGL** no editor, ou `Unity.exe -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod BuildWebGL.Build`. Sai em `Builds/WebGL` (fora do Git). O script ajusta o `index.html` para ocupar a janela toda no PC e no celular.
-  - Testar local: `python -m http.server 8080` dentro de `Builds/WebGL` e abrir `http://localhost:8080` (no celular, mesma rede Wi-Fi, `http://IP-do-PC:8080`).
+  - Testar local: `python Tools/serve_webgl.py` (na pasta do projeto; servidor sem cache) e abrir `http://localhost:8080` (no celular, mesma rede Wi-Fi, `http://IP-do-PC:8080`). Os arquivos do build têm nomes únicos (hash) para o navegador nunca misturar builds; não abrir o jogo enquanto um build está sendo gerado. Há também **JogoJapones > Build > WebGL (diagnóstico)** para ver nomes das funções em erros.
 
 ## 9. Arquitetura e convenções
 

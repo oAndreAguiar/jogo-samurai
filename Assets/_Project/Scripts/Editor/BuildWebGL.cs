@@ -15,13 +15,35 @@ public static class BuildWebGL
     [MenuItem("JogoJapones/Build/WebGL")]
     public static void Build()
     {
+        Build(BuildOptions.None);
+    }
+
+    // Versão de diagnóstico: erros no navegador mostram o nome das funções C#
+    [MenuItem("JogoJapones/Build/WebGL (diagnóstico)")]
+    public static void BuildDevelopment()
+    {
+        Build(BuildOptions.Development);
+    }
+
+    private static void Build(BuildOptions buildOptions)
+    {
+        // Nome de arquivo com o "hash" do conteúdo: cada build tem nomes novos,
+        // então o navegador nunca mistura arquivo novo com um guardado de um build antigo
+        PlayerSettings.WebGL.nameFilesAsHashes = true;
+
+        // Apaga o build anterior para não acumular arquivos com nomes antigos
+        if (System.IO.Directory.Exists(OutputPath))
+        {
+            System.IO.Directory.Delete(OutputPath, true);
+        }
+
         string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         BuildPlayerOptions options = new BuildPlayerOptions
         {
             scenes = scenes,
             locationPathName = OutputPath,
             target = BuildTarget.WebGL,
-            options = BuildOptions.None
+            options = buildOptions
         };
 
         BuildReport report = BuildPipeline.BuildPlayer(options);
