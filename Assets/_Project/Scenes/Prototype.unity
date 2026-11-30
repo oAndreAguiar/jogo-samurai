@@ -2198,7 +2198,7 @@ Transform:
   m_GameObject: {fileID: 180565103}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4226183, y: 0, z: 0, w: 0.9063078}
-  m_LocalPosition: {x: 0, y: 14, z: -12}
+  m_LocalPosition: {x: 0, y: 20, z: -17}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7599,7 +7599,7 @@ MonoBehaviour:
     AngularDampingMode: 0
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
-  FollowOffset: {x: 0, y: 14, z: -12}
+  FollowOffset: {x: 0, y: 20, z: -17}
 --- !u!114 &657041626
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7652,7 +7652,7 @@ Transform:
   m_GameObject: {fileID: 657041624}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4226183, y: 0, z: 0, w: 0.9063078}
-  m_LocalPosition: {x: 0, y: 14, z: -12}
+  m_LocalPosition: {x: 0, y: 20, z: -17}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

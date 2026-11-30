@@ -160,18 +160,18 @@ public static class ProjectSetup
         cam.backgroundColor = new Color32(20, 18, 24, 255);
         camGo.AddComponent<AudioListener>();
         camGo.AddComponent<CinemachineBrain>();
-        camGo.transform.position = new Vector3(0f, 14f, -12f);
+        camGo.transform.position = new Vector3(0f, 20f, -17f);
         camGo.transform.rotation = Quaternion.Euler(50f, 0f, 0f);
 
         // Câmera virtual do Cinemachine: segue o jogador de cima, inclinada, sem girar
         GameObject cmGo = new GameObject("CM FollowCamera");
-        cmGo.transform.position = new Vector3(0f, 14f, -12f);
+        cmGo.transform.position = new Vector3(0f, 20f, -17f);
         cmGo.transform.rotation = Quaternion.Euler(50f, 0f, 0f);
         CinemachineCamera cmCam = cmGo.AddComponent<CinemachineCamera>();
         cmCam.Follow = player.transform;
         cmCam.Lens.FieldOfView = 40f;
         CinemachineFollow follow = cmGo.AddComponent<CinemachineFollow>();
-        follow.FollowOffset = new Vector3(0f, 14f, -12f);
+        follow.FollowOffset = new Vector3(0f, 20f, -17f);
         follow.TrackerSettings.BindingMode = BindingMode.WorldSpace;
         follow.TrackerSettings.PositionDamping = new Vector3(0.4f, 0.4f, 0.4f);
 

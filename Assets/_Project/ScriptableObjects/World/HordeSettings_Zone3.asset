@@ -62,8 +62,8 @@ MonoBehaviour:
   waveCountGrowth: 6
   maxAlive: 300
   poolPrewarm: 150
-  spawnDistance: 22
-  despawnDistance: 45
+  spawnDistance: 30
+  despawnDistance: 55
   stopDistance: 0.6
   separationRadius: 0.8
   separationStrength: 3
