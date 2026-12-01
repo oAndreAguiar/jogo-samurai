@@ -23,6 +23,7 @@ MonoBehaviour:
   moveSpeed: 2.4
   spawnWeight: 0
   spriteHeight: 0.7
+  healthBarHeight: 1.7
   maxHealth: 5000
   contactDamage: 35
   rangedAttack: {fileID: 11400000, guid: 21c15bbcf0dc8ce43b67b46c3f33bf8a, type: 2}

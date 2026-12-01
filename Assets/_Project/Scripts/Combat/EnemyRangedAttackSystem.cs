@@ -81,6 +81,8 @@ public class EnemyRangedAttackSystem : MonoBehaviour
             {
                 enemy.RangedPhase2 = true;
                 enemy.PlayPhaseSignal(attack.phase2SignalTime);
+                // Anda mais rápido (se o modo furioso do Santuário já acelerou, fica o maior dos dois)
+                enemy.SpeedMultiplier = Mathf.Max(enemy.SpeedMultiplier, attack.phase2SpeedMultiplier);
                 if (!enemy.RangedPending)
                 {
                     // O primeiro leque sai logo depois do aviso

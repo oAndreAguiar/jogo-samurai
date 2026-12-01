@@ -43,6 +43,7 @@ public static class BossRangedSetup
 
         EnemyData boss = AssetDatabase.LoadAssetAtPath<EnemyData>(Root + "/ScriptableObjects/Enemies/Boss_KageOni.asset");
         boss.rangedAttack = attack;
+        boss.healthBarHeight = 1.7f; // barra de vida logo acima da cabeça
         EditorUtility.SetDirty(boss);
         AssetDatabase.SaveAssets();
 
@@ -59,6 +60,17 @@ public static class BossRangedSetup
         // Segunda fase lança leques: deixa projéteis suficientes prontos no pool
         so.FindProperty("prewarm").intValue = 12;
         so.ApplyModifiedPropertiesWithoutUndo();
+
+        // Barra de vida sobre o boss
+        EnemyHealthBarSystem bars = Object.FindFirstObjectByType<EnemyHealthBarSystem>();
+        if (bars == null)
+        {
+            bars = new GameObject("EnemyHealthBarSystem").AddComponent<EnemyHealthBarSystem>();
+        }
+        SerializedObject barsSo = new SerializedObject(bars);
+        barsSo.FindProperty("spawner").objectReferenceValue = Object.FindFirstObjectByType<HordeSpawner>();
+        barsSo.FindProperty("pixel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(SpriteDir + "UI_Pixel.png");
+        barsSo.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

@@ -52,4 +52,5 @@ MonoBehaviour:
   phase2HealthFraction: 0.5
   phase2Count: 5
   phase2SpreadAngle: 120
+  phase2SpeedMultiplier: 1.6
   phase2SignalTime: 0.8

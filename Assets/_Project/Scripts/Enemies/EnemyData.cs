@@ -46,6 +46,9 @@ public class EnemyData : ScriptableObject
     [Tooltip("Altura do centro do sprite em relação ao chão, em metros (por unidade de escala).")]
     public float spriteHeight = 0.6f;
 
+    [Tooltip("Altura da barra de vida sobre a cabeça, em metros por unidade de escala (0 = sem barra).")]
+    public float healthBarHeight = 0f;
+
     [Header("Combate")]
     [Tooltip("Vida máxima do inimigo.")]
     public float maxHealth = 20f;

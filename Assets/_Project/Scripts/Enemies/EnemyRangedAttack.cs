@@ -67,6 +67,9 @@ public class EnemyRangedAttack : ScriptableObject
     [Tooltip("Abertura total do leque, em graus (as brechas entre eles servem para desviar).")]
     public float phase2SpreadAngle = 120f;
 
+    [Tooltip("Multiplicador da velocidade de andar na segunda fase (1 = igual).")]
+    public float phase2SpeedMultiplier = 1.6f;
+
     [Tooltip("Tempo piscando ao entrar na segunda fase (aviso), em segundos.")]
     public float phase2SignalTime = 0.8f;
 }

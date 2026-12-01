@@ -52,7 +52,7 @@ public class BossAttack : MonoBehaviour
         if (!IsEnraged && boss.CurrentHealth <= boss.MaxHealth * region.enrageHealthFraction)
         {
             IsEnraged = true;
-            boss.SpeedMultiplier = region.enrageMultiplier;
+            boss.SpeedMultiplier = Mathf.Max(boss.SpeedMultiplier, region.enrageMultiplier);
         }
 
         float dt = Time.deltaTime;

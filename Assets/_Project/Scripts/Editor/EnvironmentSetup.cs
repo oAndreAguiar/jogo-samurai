@@ -21,6 +21,9 @@ public static class EnvironmentSetup
     private const float BuildingPpu = 34f;
     private const float PropPpu = 48f;
 
+    // Canal com ponte ao sul da vila
+    private const bool BuildCanal = false;
+
     [MenuItem("JogoJapones/Setup/Montar vila (cenário)")]
     public static void BuildVillage()
     {
@@ -68,19 +71,24 @@ public static class EnvironmentSetup
         BoundsWall(bounds, "West", new Vector3(-half - 0.5f, 0f, 0f), new Vector3(1f, 6f, half * 2f + 2f));
 
         // ---- Canal (leste-oeste, ao sul) com ponte na rua principal ----
-        Transform water = Child(village, "Water");
-        const float canalZ = -32f;
-        const float canalWidth = 6f;
-        Material canal = StreetMaterial("M_Canal", "Env_Ground_CanalStraight");
-        Street(water, "Canal", new Vector3(0f, 0.03f, canalZ), new Vector2(100f, canalWidth), canal, canalWidth);
-        // Paredes invisíveis na água (não dá para atravessar a nado), com passagem na ponte
-        const float bridgeGap = 1.8f;
-        CanalWall(water, "CanalWall_West", -50f, -bridgeGap, canalZ);
-        CanalWall(water, "CanalWall_East", bridgeGap, 50f, canalZ);
-        // Ponte vertical sobre o canal: pé na margem sul, desenhada por baixo dos personagens
-        GameObject bridge = Place(water, "Bridge_Vertical", new Vector3(0f, 0f, canalZ - 4f), faceCamera, 42f);
-        bridge.GetComponentInChildren<SpriteRenderer>().sortingOrder = -5;
-        bridge.isStatic = true;
+        // Desligado em 01/12/2026 (estava bugando). As peças continuam em Sprites/Environment;
+        // para voltar, troque BuildCanal para true e rode o menu de novo.
+        if (BuildCanal)
+        {
+            Transform water = Child(village, "Water");
+            const float canalZ = -32f;
+            const float canalWidth = 6f;
+            Material canal = StreetMaterial("M_Canal", "Env_Ground_CanalStraight");
+            Street(water, "Canal", new Vector3(0f, 0.03f, canalZ), new Vector2(100f, canalWidth), canal, canalWidth);
+            // Paredes invisíveis na água (não dá para atravessar a nado), com passagem na ponte
+            const float bridgeGap = 1.8f;
+            CanalWall(water, "CanalWall_West", -50f, -bridgeGap, canalZ);
+            CanalWall(water, "CanalWall_East", bridgeGap, 50f, canalZ);
+            // Ponte vertical sobre o canal: pé na margem sul, desenhada por baixo dos personagens
+            GameObject bridge = Place(water, "Bridge_Vertical", new Vector3(0f, 0f, canalZ - 4f), faceCamera, 42f);
+            bridge.GetComponentInChildren<SpriteRenderer>().sortingOrder = -5;
+            bridge.isStatic = true;
+        }
 
         // ---- Construções (com colisão na base) ----
         Transform buildings = Child(village, "Buildings");
