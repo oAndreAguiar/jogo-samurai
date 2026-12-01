@@ -47,6 +47,12 @@ public class Enemy : MonoBehaviour
     public float RangedCooldown { get; set; }
     // Já começou o arremesso mas o projétil ainda não saiu da mão
     public bool RangedPending { get; set; }
+    // Já entrou na segunda fase do ataque (leque de projéteis)
+    public bool RangedPhase2 { get; set; }
+
+    // Pisca em dourado (aviso de mudança de fase)
+    private float signalTimer;
+    private static readonly Color SignalColor = new Color(1f, 0.75f, 0.2f);
 
     // ---- Animação (só quando o EnemyData tem "animations") ----
     private enum AnimState { Walk, Idle, Attack, Hurt, Death, Cast }
@@ -88,6 +94,8 @@ public class Enemy : MonoBehaviour
         SpeedMultiplier = 1f;
         RangedCooldown = data.rangedAttack != null ? data.rangedAttack.firstDelay : 0f;
         RangedPending = false;
+        RangedPhase2 = false;
+        signalTimer = 0f;
         MaxHealth = data.maxHealth * healthMultiplier;
         CurrentHealth = MaxHealth;
         GroundHeight = groundPosition.y;
@@ -122,6 +130,13 @@ public class Enemy : MonoBehaviour
     /// <summary>Chamado todo frame pelo sistema de movimento para apagar o piscar.</summary>
     public void TickFlash(float deltaTime)
     {
+        if (signalTimer > 0f)
+        {
+            signalTimer -= deltaTime;
+            bool on = signalTimer > 0f && Mathf.FloorToInt(signalTimer * 12f) % 2 == 0;
+            spriteRenderer.color = on ? SignalColor : Data.tint;
+            return;
+        }
         if (flashTimer <= 0f)
         {
             return;
@@ -183,6 +198,16 @@ public class Enemy : MonoBehaviour
         if (anims != null && animState != AnimState.Death && !IsCasting)
         {
             Play(AnimState.Attack);
+        }
+    }
+
+    /// <summary>Pisca em dourado por um tempo e toca a animação de dano (aviso de nova fase).</summary>
+    public void PlayPhaseSignal(float seconds)
+    {
+        signalTimer = seconds;
+        if (anims != null && animState != AnimState.Death && !IsCasting)
+        {
+            Play(AnimState.Hurt);
         }
     }
 

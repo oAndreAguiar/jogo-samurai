@@ -15880,7 +15880,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyRangedAttackSystem
   spawner: {fileID: 1954228126}
   playerHealth: {fileID: 1841083012}
-  prewarm: 6
+  prewarm: 12
   maxFlightTime: 4
 --- !u!4 &1400157043
 Transform:

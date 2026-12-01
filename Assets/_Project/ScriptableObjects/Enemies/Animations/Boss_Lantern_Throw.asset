@@ -49,3 +49,7 @@ MonoBehaviour:
   explosionScale: 1.3
   explosionRadius: 1.6
   damage: 30
+  phase2HealthFraction: 0.5
+  phase2Count: 5
+  phase2SpreadAngle: 120
+  phase2SignalTime: 0.8

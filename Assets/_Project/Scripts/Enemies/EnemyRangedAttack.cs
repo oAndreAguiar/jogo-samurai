@@ -55,4 +55,18 @@ public class EnemyRangedAttack : ScriptableObject
 
     [Tooltip("Dano da explosão no jogador.")]
     public float damage = 30f;
+
+    [Header("Segunda fase (leque de projéteis)")]
+    [Tooltip("Abaixo desta fração de vida entra na segunda fase (0 = não tem segunda fase).")]
+    [Range(0f, 1f)]
+    public float phase2HealthFraction = 0.5f;
+
+    [Tooltip("Quantos projéteis por arremesso na segunda fase.")]
+    public int phase2Count = 5;
+
+    [Tooltip("Abertura total do leque, em graus (as brechas entre eles servem para desviar).")]
+    public float phase2SpreadAngle = 120f;
+
+    [Tooltip("Tempo piscando ao entrar na segunda fase (aviso), em segundos.")]
+    public float phase2SignalTime = 0.8f;
 }

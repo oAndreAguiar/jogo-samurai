@@ -75,6 +75,19 @@ public class EnemyRangedAttackSystem : MonoBehaviour
                 continue;
             }
 
+            // Segunda fase: abaixo de uma fração da vida pisca como aviso e passa a lançar um leque
+            if (!enemy.RangedPhase2 && attack.phase2HealthFraction > 0f
+                && enemy.CurrentHealth <= enemy.MaxHealth * attack.phase2HealthFraction)
+            {
+                enemy.RangedPhase2 = true;
+                enemy.PlayPhaseSignal(attack.phase2SignalTime);
+                if (!enemy.RangedPending)
+                {
+                    // O primeiro leque sai logo depois do aviso
+                    enemy.RangedCooldown = attack.phase2SignalTime;
+                }
+            }
+
             // Já está arremessando: espera o quadro em que a lanterna sai da mão
             if (enemy.RangedPending)
             {
@@ -124,7 +137,22 @@ public class EnemyRangedAttackSystem : MonoBehaviour
 
         // Sai da mão do inimigo, um pouco à frente dele, e vai até onde o jogador estava
         Vector3 start = enemy.GroundPosition + dir * enemy.BodyRadius + Vector3.up * attack.launchHeight;
-        Vector3 target = playerPos + Vector3.up * 0.5f;
+
+        // Segunda fase: leque de projéteis, todos com o mesmo alcance, abertos em ângulo
+        int count = enemy.RangedPhase2 ? Mathf.Max(1, attack.phase2Count) : 1;
+        float distance = flat.magnitude;
+        for (int k = 0; k < count; k++)
+        {
+            float angle = count > 1 ? Mathf.Lerp(-attack.phase2SpreadAngle / 2f, attack.phase2SpreadAngle / 2f, k / (count - 1f)) : 0f;
+            Vector3 shotDir = Quaternion.Euler(0f, angle, 0f) * dir;
+            Vector3 target = enemy.GroundPosition + shotDir * distance;
+            target.y = playerPos.y + 0.5f;
+            LaunchShot(attack, start, target);
+        }
+    }
+
+    private void LaunchShot(EnemyRangedAttack attack, Vector3 start, Vector3 target)
+    {
         Vector3 path = target - start;
 
         Shot shot = pool.Count > 0 ? pool.Pop() : CreateShot();

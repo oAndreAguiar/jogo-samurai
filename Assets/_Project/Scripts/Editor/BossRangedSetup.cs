@@ -56,6 +56,8 @@ public static class BossRangedSetup
         SerializedObject so = new SerializedObject(system);
         so.FindProperty("spawner").objectReferenceValue = Object.FindFirstObjectByType<HordeSpawner>();
         so.FindProperty("playerHealth").objectReferenceValue = Object.FindFirstObjectByType<PlayerHealth>();
+        // Segunda fase lança leques: deixa projéteis suficientes prontos no pool
+        so.FindProperty("prewarm").intValue = 12;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);
