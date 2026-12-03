@@ -10,7 +10,8 @@ using UnityEngine.SceneManagement;
 /// - troca a câmera Cinemachine em perspectiva pela PixelArtCamera (baixa resolução, mesmo ângulo, ortográfica);
 /// - construções, objetos da vila, jogador e inimigos passam a usar o material PixelSprite
 ///   (recebem luz do sol e das lanternas, escurecem na sombra e projetam sombra);
-/// - sombras do sol com borda dura, que combinam com o pixel.
+/// - sombras do sol com borda dura, que combinam com o pixel;
+/// - chão da vila com luz em faixas, sombra roxa e textura no tamanho do pixel da tela.
 /// Efeitos, gemas, números de dano, barras de vida e minimapa continuam como estavam (brilhando, sem sombra).
 /// Pode rodar de novo sem problema. Menu: JogoJapones > Setup > Visual Pixel Art 3D (Prototype)
 /// </summary>
@@ -41,6 +42,7 @@ public static class PixelArt3DPrototypeSetup
         int sprites = SetupSprites(scene, player, spriteMat);
         SetupSun();
         SetupSpawner(spriteMat);
+        SetupGround();
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -136,6 +138,19 @@ public static class PixelArt3DPrototypeSetup
                 EditorUtility.SetDirty(light);
             }
         }
+    }
+
+    // Chão da vila (GroundSplat): pixel da textura no tamanho do pixel da tela (22 por metro), como na cena de teste
+    private static void SetupGround()
+    {
+        Material ground = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/M_GroundSplat.mat");
+        if (ground == null) return;
+        ground.SetFloat("_PixelsPerMeter", 22f);
+        ground.SetFloat("_Bands", 3f);
+        ground.SetColor("_ShadowTint", PixelArt3DSetup.ShadowTint);
+        ground.SetFloat("_Ambient", 0.35f);
+        EditorUtility.SetDirty(ground);
+        AssetDatabase.SaveAssets();
     }
 
     private static void SetupSpawner(Material spriteMat)

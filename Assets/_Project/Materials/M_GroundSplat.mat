@@ -45,12 +45,15 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Ambient: 0.35
+    - _Bands: 3
     - _EdgeBand: 0.08
     - _EdgeDarken: 0.82
     - _EdgeNoise: 0.22
     - _NoiseScale: 6
-    - _PixelsPerMeter: 44
+    - _PixelsPerMeter: 22
     m_Colors:
     - _MapRect: {r: -50, g: -50, b: 100, a: 100}
+    - _ShadowTint: {r: 0.42, g: 0.4, b: 0.66, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

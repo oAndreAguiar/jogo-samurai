@@ -16,6 +16,9 @@ Shader "JogoJapones/GroundSplat"
         _EdgeNoise ("Força do ruído na borda", Range(0, 0.5)) = 0.22
         _EdgeBand ("Largura da faixa escura", Range(0, 0.3)) = 0.08
         _EdgeDarken ("Escurecer a borda", Range(0, 1)) = 0.82
+        _Bands ("Faixas de luz (visual pixel art 3D)", Range(1, 6)) = 3
+        _ShadowTint ("Cor da sombra", Color) = (0.42, 0.40, 0.66, 1)
+        _Ambient ("Luz ambiente na sombra", Range(0, 1)) = 0.35
     }
 
     SubShader
@@ -32,6 +35,8 @@ Shader "JogoJapones/GroundSplat"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -53,6 +58,9 @@ Shader "JogoJapones/GroundSplat"
                 float _EdgeNoise;
                 float _EdgeBand;
                 float _EdgeDarken;
+                half _Bands;
+                half4 _ShadowTint;
+                half _Ambient;
             CBUFFER_END
 
             struct Attributes
@@ -112,11 +120,27 @@ Shader "JogoJapones/GroundSplat"
                     if (mask.g < 0.5h + _EdgeBand) albedo *= _EdgeDarken; // meio-fio da pedra
                 }
 
-                // Luz simples: sol (com sombra) + ambiente
+                // Luz do visual pixel art 3D (igual ao PixelToon): sol em faixas, sombra puxada
+                // para a cor da sombra (roxo/azul) e lanternas em anéis
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light sun = GetMainLight(shadowCoord);
                 half3 n = normalize(i.normalWS);
-                half3 light = sun.color * saturate(dot(n, sun.direction)) * sun.shadowAttenuation + SampleSH(n);
+                half sunAmount = saturate(dot(n, sun.direction)) * sun.shadowAttenuation;
+                sunAmount = ceil(sunAmount * _Bands - 0.01h) / _Bands;
+                half3 shadowColor = _ShadowTint.rgb * _Ambient + SampleSH(n) * 0.25h;
+                half3 light = lerp(shadowColor, sun.color, sunAmount);
+
+                InputData inputData = (InputData)0;
+                inputData.positionWS = i.positionWS;
+                inputData.normalWS = n;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                uint lightCount = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(lightCount)
+                    Light l = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
+                    half amount = saturate(dot(n, l.direction) * 0.5h + 0.5h) * l.distanceAttenuation;
+                    light += l.color * (floor(saturate(amount) * _Bands * 2) / (_Bands * 2));
+                LIGHT_LOOP_END
+
                 half3 color = albedo * light;
                 color = MixFog(color, i.fogFactor);
                 return half4(color, 1);
