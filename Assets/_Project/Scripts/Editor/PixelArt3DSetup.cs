@@ -21,15 +21,15 @@ public static class PixelArt3DSetup
     private const string ScenePath = Root + "/Scenes/Test_PixelArt3D.unity";
     private const string KitDir = Root + "/Art3D/NatureKit";
     private const string KitMaterialsDir = KitDir + "/Materials";
-    private const string MaterialsDir = Root + "/Materials/PixelArt3D";
-    private const string EnvDir = Root + "/Sprites/Environment";
+    internal const string MaterialsDir = Root + "/Materials/PixelArt3D";
+    internal const string EnvDir = Root + "/Sprites/Environment";
 
     // Materiais do kit sem contorno (folhas e plantas em "cartões" ficam estranhas com casco invertido)
     private static readonly string[] NoOutline = { "Leaves", "Grass", "Flowers" };
 
     // Cores do fim de tarde
     private static readonly Color SunColor = new Color(1f, 0.94f, 0.84f);
-    private static readonly Color ShadowTint = new Color(0.42f, 0.40f, 0.66f);
+    internal static readonly Color ShadowTint = new Color(0.42f, 0.40f, 0.66f);
     private static readonly Color LanternColor = new Color(1f, 0.55f, 0.2f);
 
     [MenuItem("JogoJapones/Teste/Montar cena Pixel Art 3D")]
@@ -199,14 +199,14 @@ public static class PixelArt3DSetup
         return new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
     }
 
-    private static void Place(Transform parent, Shader toon, string model, Vector3 position, System.Random rng,
+    internal static GameObject Place(Transform parent, Shader toon, string model, Vector3 position, System.Random rng,
         float minScale, float maxScale, bool collider)
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(KitDir + "/Models/" + model + ".fbx");
         if (prefab == null)
         {
             Debug.LogWarning("Modelo não encontrado: " + model);
-            return;
+            return null;
         }
 
         GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
@@ -233,6 +233,7 @@ public static class PixelArt3DSetup
             capsule.height = 3f;
             capsule.center = new Vector3(0f, 1.5f, 0f);
         }
+        return go;
     }
 
     // Cria (uma vez) a versão "pixel toon" de cada material do kit, com a mesma textura
@@ -253,7 +254,7 @@ public static class PixelArt3DSetup
         });
     }
 
-    private static void SetKitTexturesToPoint()
+    internal static void SetKitTexturesToPoint()
     {
         foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { KitDir + "/Textures" }))
         {
@@ -439,7 +440,7 @@ public static class PixelArt3DSetup
 
     // ---------- Utilidades ----------
 
-    private static Material GetOrCreateMaterial(string path, Shader shader, System.Action<Material> setup)
+    internal static Material GetOrCreateMaterial(string path, Shader shader, System.Action<Material> setup)
     {
         Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (mat == null)
