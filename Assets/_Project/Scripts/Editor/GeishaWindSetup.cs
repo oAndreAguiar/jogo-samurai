@@ -7,7 +7,7 @@ using UnityEngine;
 /// fatia o vento (recortado do próprio ataque com leque da folha dela), cria o asset do ataque
 /// e liga no Boss_Geisha. Usa o mesmo EnemyRangedAttackSystem do Kage-Oni (já está na cena).
 /// Ela luta de longe: mantém uns 9 m do jogador e recua se ele chegar perto.
-/// Segunda fase (abaixo de 50% da vida): leque de 3 rajadas e ela passa a correr.
+/// Segunda fase (abaixo de 50% da vida): leque de 5 rajadas (120°), igual ao Boss 1, e ela passa a correr.
 /// Menu: JogoJapones > Setup > Rajada de vento da gueixa
 /// </summary>
 public static class GeishaWindSetup
@@ -51,8 +51,8 @@ public static class GeishaWindSetup
         attack.damage = 25f;
 
         attack.phase2HealthFraction = 0.5f;
-        attack.phase2Count = 3;
-        attack.phase2SpreadAngle = 50f;
+        attack.phase2Count = 5;
+        attack.phase2SpreadAngle = 120f; // igual ao leque de lanternas do Kage-Oni
         attack.phase2SpeedMultiplier = 1.6f; // acima de 1.2: toca a corrida/deslize
         attack.phase2SignalTime = 0.8f;
         EditorUtility.SetDirty(attack);

@@ -47,7 +47,7 @@ MonoBehaviour:
   explosionRadius: 1.6
   damage: 25
   phase2HealthFraction: 0.5
-  phase2Count: 3
-  phase2SpreadAngle: 50
+  phase2Count: 5
+  phase2SpreadAngle: 120
   phase2SpeedMultiplier: 1.6
   phase2SignalTime: 0.8
