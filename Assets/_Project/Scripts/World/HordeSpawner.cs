@@ -19,6 +19,9 @@ public class HordeSpawner : MonoBehaviour
     [Tooltip("Metade do tamanho do mapa em metros: inimigos não nascem fora dele.")]
     [SerializeField] private float mapHalfSize = 48f;
 
+    [Tooltip("Opcional: material dos sprites dos inimigos (ex.: PixelSprite, com luz e sombra). Vazio = sprite padrão.")]
+    [SerializeField] private Material enemyMaterial;
+
     // Avisos para outros sistemas (combate, contadores, etc.)
     public event Action<Enemy> EnemySpawned;
     public event Action<Enemy> EnemyDespawned;
@@ -344,6 +347,12 @@ public class HordeSpawner : MonoBehaviour
         GameObject go = new GameObject("Enemy");
         go.transform.SetParent(poolRoot, false);
         SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+        if (enemyMaterial != null)
+        {
+            // Visual pixel art 3D: recebe a luz do sol e projeta sombra no chão
+            renderer.sharedMaterial = enemyMaterial;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+        }
         Enemy enemy = go.AddComponent<Enemy>();
         enemy.Setup(renderer);
         return enemy;
