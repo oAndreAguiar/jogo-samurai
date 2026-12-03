@@ -41,6 +41,7 @@ public static class PixelArt3DPrototypeSetup
         SetupCamera(scene, player);
         int sprites = SetupSprites(scene, player, spriteMat);
         SetupSun();
+        SetupLanternLights(scene);
         SetupSpawner(spriteMat);
         SetupGround();
 
@@ -128,15 +129,47 @@ public static class PixelArt3DPrototypeSetup
         EditorUtility.SetDirty(sr);
     }
 
+    // Sol de fim de tarde igual ao da cena de teste: mais baixo e vindo da esquerda,
+    // para as sombras ficarem longas e aparecerem ao lado dos sprites (não escondidas atrás deles)
     private static void SetupSun()
     {
         foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (light.type == LightType.Directional)
             {
+                Undo.RecordObject(light, "Pixel Art 3D");
+                Undo.RecordObject(light.transform, "Pixel Art 3D");
                 light.shadows = LightShadows.Hard;
+                light.shadowStrength = 1f;
+                light.color = new Color(1f, 0.94f, 0.84f);
+                light.intensity = 1.25f;
+                light.transform.rotation = Quaternion.Euler(45f, 60f, 0f);
                 EditorUtility.SetDirty(light);
             }
+        }
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.36f, 0.38f, 0.52f);
+    }
+
+    // Luz quente nas lanternas de pedra da vila (anéis de luz no chão)
+    private static void SetupLanternLights(Scene scene)
+    {
+        Transform village = FindRoot(scene, "Village");
+        if (village == null) return;
+        foreach (SpriteRenderer sr in village.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (sr.sprite == null || !sr.sprite.name.StartsWith("Env_Lantern")) continue;
+            if (sr.transform.Find("LanternLight") != null) continue;
+
+            GameObject lightObject = new GameObject("LanternLight");
+            lightObject.transform.SetParent(sr.transform, false);
+            lightObject.transform.localPosition = new Vector3(0f, 1f, -0.3f);
+            Light light = lightObject.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.55f, 0.2f);
+            light.intensity = 2.5f;
+            light.range = 5f;
+            light.shadows = LightShadows.None;
         }
     }
 
