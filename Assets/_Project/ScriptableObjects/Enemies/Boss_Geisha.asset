@@ -27,6 +27,7 @@ MonoBehaviour:
   maxHealth: 5000
   contactDamage: 35
   rangedAttack: {fileID: 11400000, guid: e41650b78ebe4f84abf5446faa064154, type: 2}
+  keepDistance: 9
   xpValue: 0
   coinValue: 100
   coinChance: 1

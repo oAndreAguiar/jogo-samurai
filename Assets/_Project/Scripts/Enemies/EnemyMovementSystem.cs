@@ -30,6 +30,11 @@ public class EnemyMovementSystem : MonoBehaviour
     // Distância lateral mínima (metros) para o inimigo trocar o lado em que olha
     private const float MinFacingDeadZone = 0.3f;
 
+    // Inimigo de longe (keepDistance): só recua quando o jogador chega este tanto mais perto,
+    // e recua mais devagar do que anda (dá para alcançar ele correndo).
+    private const float RetreatMargin = 2.5f;
+    private const float RetreatSpeedFactor = 0.8f;
+
     private void Start()
     {
         if (Camera.main != null)
@@ -76,11 +81,16 @@ public class EnemyMovementSystem : MonoBehaviour
             float stop = settings.stopDistance + enemy.BodyRadius;
             // Arremessando: fica parado no lugar até a animação acabar
             bool casting = enemy.IsCasting;
-            if (distSqr > stop * stop && !casting)
+            bool approaching = distSqr > stop * stop;
+            float keep = enemy.Data.keepDistance;
+            if (keep > 0f)
+            {
+                approaching = !casting && KeepDistanceVelocity(enemy, toPlayer, distSqr, keep, out velocity);
+            }
+            else if (approaching && !casting)
             {
                 velocity = toPlayer / Mathf.Sqrt(distSqr) * enemy.Data.moveSpeed * enemy.SpeedMultiplier;
             }
-            bool approaching = distSqr > stop * stop;
             // Colado no jogador: toca a animação de ataque
             float touch = stop + TouchMargin;
             bool touching = distSqr <= touch * touch;
@@ -107,6 +117,30 @@ public class EnemyMovementSystem : MonoBehaviour
             enemy.TickAnimation(dt, touching, approaching);
             enemy.ApplyTransform(faceCamera);
         }
+    }
+
+    // Inimigo de longe: chega até a distância certa e recua quando o jogador se aproxima.
+    // Entre as duas faixas fica parado (folga para não ficar indo e voltando).
+    private static bool KeepDistanceVelocity(Enemy enemy, Vector3 toPlayer, float distSqr, float keep, out Vector3 velocity)
+    {
+        velocity = Vector3.zero;
+        float dist = Mathf.Sqrt(distSqr);
+        if (dist < 0.001f)
+        {
+            return false;
+        }
+        float speed = enemy.Data.moveSpeed * enemy.SpeedMultiplier;
+        if (dist > keep)
+        {
+            velocity = toPlayer / dist * speed;
+            return true;
+        }
+        if (dist < keep - RetreatMargin)
+        {
+            velocity = -toPlayer / dist * speed * RetreatSpeedFactor;
+            return true;
+        }
+        return false;
     }
 
     private Vector3 ComputeSeparation(int self, Vector3 pos, float radius, float radiusSqr)

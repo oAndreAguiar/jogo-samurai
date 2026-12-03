@@ -59,6 +59,9 @@ public class EnemyData : ScriptableObject
     [Tooltip("Opcional: ataque à distância (ex.: arremessar a lanterna).")]
     public EnemyRangedAttack rangedAttack;
 
+    [Tooltip("Inimigo de longe: mantém esta distância do jogador, em metros, e recua se ele chegar perto (0 = persegue até encostar).")]
+    public float keepDistance = 0f;
+
     [Header("Recompensa")]
     [Tooltip("Experiência da joia que o inimigo derruba ao morrer.")]
     public int xpValue = 1;

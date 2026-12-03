@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b7526b2e556cab41b8ca8064a6807ab, type: 3}
   m_Name: Boss_Geisha_Wind
   m_EditorClassIdentifier: Assembly-CSharp::EnemyRangedAttack
-  interval: 3.5
+  interval: 2.5
   firstDelay: 2
-  minRange: 3.5
-  maxRange: 14
+  minRange: 0
+  maxRange: 20
   throwClip:
     frames:
     - {fileID: 2168193862550863670, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
@@ -34,7 +34,7 @@ MonoBehaviour:
     fps: 8
     loop: 1
   projectileScale: 2
-  projectileSpeed: 9
+  projectileSpeed: 11
   launchHeight: 1.6
   hitRadius: 1
   explosionClip:
