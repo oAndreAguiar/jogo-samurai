@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Move o jogador com o teclado (WASD ou setas), controle ou joystick virtual.
+/// Move o jogador com o teclado (WASD ou setas) ou controle.
 /// Usa CharacterController para colidir com o cenário e subir degraus e rampas.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
@@ -27,7 +27,7 @@ public class PlayerMovement : MonoBehaviour
         controller.stepOffset = settings.stepOffset;
         controller.slopeLimit = settings.slopeLimit;
 
-        // Ação "Move" do arquivo InputSystem_Actions (WASD, setas, controle e joystick virtual)
+        // Ação "Move" do arquivo InputSystem_Actions (WASD, setas e controle)
         if (InputSystem.actions != null)
         {
             moveAction = InputSystem.actions.FindAction("Player/Move");

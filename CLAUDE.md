@@ -13,7 +13,7 @@ Jogo de ação no estilo **survivors-like** (Vampire Survivors), com **temática
 - O jogador controla só o movimento. Os ataques são automáticos.
 - Hordas de inimigos vêm de todos os lados. Matar inimigos dá experiência, e cada nível sobe gera uma escolha de upgrade.
 - As partidas são divididas em etapas com mini bosses e um boss final.
-- **Plataforma**: **só navegador (WebGL)**, no PC e no celular (decisão de 22/11/2026). Sem app nativo de Android ou iOS por enquanto. Testes no PC e no navegador do celular.
+- **Plataforma**: **Steam, PC Windows e Steam Deck** (decisão de 01/12/2026, no lugar do navegador e do celular). O Steam Deck roda a build Windows pelo Proton, em 1280x800 (16:10). Não há mais versão de navegador nem de celular. Suporte a controle (gamepad) vem depois.
 - **Primeira versão grátis**, sem anúncios e sem compras. Monetização entra depois, mas a arquitetura já deve estar preparada para ela (ver seção 10).
 - Toda a arte e os personagens devem ser **originais**. As referências servem de inspiração, nunca para copiar personagens, nomes ou assets.
 
@@ -64,8 +64,8 @@ Floresta de Bambu, Vila Costeira, Montanha Vulcânica, Templo Nevado, Cemitério
 - **Espaços (layout inicial, ajustar no balanceamento)**:
   - 1 habilidade principal + 3 espaços de habilidades;
   - 3 espaços de passivas;
-  - 1 habilidade ativa com recarga (tecla R no PC, botão na tela no celular);
-  - 1 ultimate (tecla C no PC, botão na tela no celular).
+  - 1 habilidade ativa com recarga (tecla R; botão no controle no futuro);
+  - 1 ultimate (tecla C; botão no controle no futuro).
 - **Fusão por receitas**: duas habilidades no **nível máximo** podem se fundir numa habilidade nova e mais forte (ex.: fogo + pedra = habilidade de fogo e pedra). As receitas são **descobertas** pelo jogador e ficam registradas numa coleção (página Fusões do menu).
   - **A fusão só acontece num Altar de Fusão** (decisão de 23/11/2026): cada zona tem um altar num ponto do mapa, marcado no minimapa e no mapa. Ao chegar nele com uma receita pronta, o jogador escolhe fundir. Depois de usado, o altar se apaga até a próxima zona. Não há altar no Santuário.
   - Os dois ingredientes somem e não voltam mais nas cartas daquela partida; o resultado ocupa um espaço de habilidade.
@@ -93,8 +93,8 @@ Inspirado na tela de seleção do Pokébonk:
 - **Topo direito**: minimapa redondo com pontos de interesse.
 - **Centro**: barra de vida sob o personagem, com regeneração.
 - **Embaixo**: espaços de habilidades e passivas, habilidade ativa e ultimate com indicador de recarga.
-- **Celular**: joystick virtual e botões da ativa e do ultimate.
-- **Mapa da fase**: tecla **M** (ou tocar no minimapa no celular) abre o mapa inteiro, com o jogador, o Altar de Fusão, elites, guardião e chefe. O jogo pausa enquanto o mapa está aberto.
+- **Controle (futuro)**: o jogo é pensado para o Steam Deck, então tudo deve dar para fazer sem mouse quando o suporte a controle entrar.
+- **Mapa da fase**: tecla **M** (ou clicar no minimapa) abre o mapa inteiro, com o jogador, o Altar de Fusão, elites, guardião e chefe. O jogo pausa enquanto o mapa está aberto.
 - **Atalhos**: R ativa, C ultimate, G chamar guardião, M mapa, F fundir no altar, Esc volta/fecha (e leva ao menu nas telas de vitória e derrota).
 - **Atalhos de teste (temporários)**: J chama/mata o Oni Alfa, K chama/mata o Boss 1 (Kage-Oni) e L chama a Gueixa (boss da 2ª região): o 2º aperto deixa ela com 50% da vida (para ver a segunda fase) e o 3º mata, também por botões no canto superior esquerdo. Montados por **JogoJapones > Setup > Atalhos de teste** (`DebugSetup`). Tirar antes de publicar.
 - **Números de dano**: grandes, em amarelo e branco, saindo dos inimigos atingidos.
@@ -115,11 +115,11 @@ Inspirado na tela de seleção do Pokébonk:
 ## 8. Stack
 
 ### Jogo
-- **Engine**: Unity 6.3 LTS (versão do projeto: 6000.3.29f1, instalada em D:/6000.3.29f1). Linguagem C#. Build target: WebGL.
+- **Engine**: Unity 6.3 LTS (versão do projeto: 6000.3.29f1, instalada em D:/6000.3.29f1). Linguagem C#. Build target: Windows 64 bits (Mono).
 - **Render**: URP.
 - **Cenário**: Unity Terrain ou ProBuilder, com texturas em pixel art.
 - **Câmera**: Cinemachine.
-- **Controles**: Input System (novo), teclado no PC e joystick virtual no celular.
+- **Controles**: Input System (novo), teclado e mouse agora; controle (gamepad) no futuro.
 - **Interface**: UGUI + TextMeshPro. Minimapa com uma segunda câmera e Render Texture.
 - **Horda**: pooling de objetos (`UnityEngine.Pool`) e sprites agrupados. Se o desempenho não der conta, migrar a parte crítica para Jobs + Burst. Não usar DOTS/ECS no começo.
 
@@ -132,14 +132,14 @@ Inspirado na tela de seleção do Pokébonk:
 - **Supabase**: login anônimo (convidado) com conversão para conta, Postgres para progresso, inventário, recordes, temporadas e clãs, e Edge Functions para validar recordes no servidor.
 
 ### Monetização (futuro)
-- Como o jogo é só web, a monetização vai depender da plataforma de hospedagem (ex.: itch.io, portais de jogos web). Unity IAP e AdMob só entram se um dia houver app nativo.
+- Venda na Steam. Sem anúncios. Integração com a Steam (Steamworks: conquistas, nuvem) entra depois.
 
 ### Ferramentas e publicação
 - Código: Claude Code / Codex na pasta do projeto; editor VS Code ou Rider.
 - Versionamento: Git + GitHub, com **Git LFS** para imagens, áudio e modelos.
-- Builds: só WebGL, com compressão Gzip e fallback de descompressão (funciona em qualquer servidor), hospedado no itch.io.
-  - Gerar: menu **JogoJapones > Build > WebGL** no editor, ou `Unity.exe -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod BuildWebGL.Build`. Sai em `Builds/WebGL` (fora do Git). O script ajusta o `index.html` para ocupar a janela toda no PC e no celular.
-  - Testar local: `python Tools/serve_webgl.py` (na pasta do projeto; servidor sem cache) e abrir `http://localhost:8080` (no celular, mesma rede Wi-Fi, `http://IP-do-PC:8080`). Os arquivos do build têm nomes únicos (hash) para o navegador nunca misturar builds; não abrir o jogo enquanto um build está sendo gerado. Há também **JogoJapones > Build > WebGL (diagnóstico)** para ver nomes das funções em erros.
+- Builds: só **Windows 64 bits** para a Steam (o Steam Deck roda pelo Proton).
+  - Gerar: menu **JogoJapones > Build > Windows (Steam)** no editor, ou `Unity.exe -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod BuildWindows.Build`. Sai em `Builds/Windows/JogoJapones.exe` (fora do Git). Abre em tela cheia na resolução do monitor; Alt+Enter alterna para janela (começa em 1280x800 e pode ser redimensionada). Há também **JogoJapones > Build > Windows (diagnóstico)**.
+  - Testar: abrir `Builds/Windows/JogoJapones.exe`. Para conferir o Steam Deck no PC, usar janela em 1280x800.
 
 ## 9. Arquitetura e convenções
 
@@ -173,7 +173,7 @@ Assets/_Project/
 - Código simples e legível. O desenvolvedor programa com ajuda de IA, então prefira clareza a truques.
 
 ### Desempenho (alvo)
-- Rodar a 60 fps no navegador de um celular intermediário com pelo menos **300 inimigos** na tela. WebGL é mais lento que app nativo, então pooling e sprites leves são obrigatórios desde o início.
+- Rodar a 60 fps no Steam Deck com pelo menos **300 inimigos** na tela. Pooling e sprites leves são obrigatórios desde o início.
 - Medir com o Profiler da Unity antes de otimizar.
 
 ## 10. Preparação para monetização futura
@@ -199,7 +199,7 @@ Cada etapa deve terminar **jogável** e com **commit** no Git. Fazer uma etapa p
 7. **HUD completo**: layout da seção 6, incluindo minimapa.
 7b. **Menu inicial** (pedido antes da etapa 8): cena `MainMenu` com Jogar, Manual de Criaturas e Habilidades.
 8. **Fusão**: primeira receita funcionando (duas habilidades no máximo viram uma nova).
-9. **Build de teste**: WebGL rodando no navegador do PC e do celular.
+9. **Build de teste**: WebGL rodando no navegador do PC e do celular (feito; trocado pela build Windows em 01/12/2026).
 
 Depois do protótipo: tela de seleção (seção 5), Supabase, arte definitiva, catálogo de habilidades.
 
@@ -209,7 +209,8 @@ Depois do protótipo: tela de seleção (seção 5), Supabase, arte definitiva, 
 - Arte, música e efeitos definitivos.
 - Servidor, contas, rankings, clãs e temporadas.
 - Monetização.
-- Builds nativos (Android e iOS).
+- Celular e navegador (abandonados em 01/12/2026).
+- Suporte a controle (gamepad): depois.
 
 ## 13. Como o agente deve trabalhar
 

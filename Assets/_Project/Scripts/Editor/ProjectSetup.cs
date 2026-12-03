@@ -5,14 +5,13 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using Unity.Cinemachine;
 using Unity.Cinemachine.TargetTracking;
 
 /// <summary>
-/// Script de Editor: configura o projeto para WebGL e monta a cena Prototype (etapas 0 a 7).
+/// Script de Editor: configura o projeto para Windows (Steam) e monta a cena Prototype (etapas 0 a 7).
 /// Pode ser rodado de novo pelo menu "JogoJapones > Setup > ..." sem quebrar nada.
 /// </summary>
 public static class ProjectSetup
@@ -55,23 +54,10 @@ public static class ProjectSetup
         AssetDatabase.Refresh();
     }
 
-    [MenuItem("JogoJapones/Setup/Configurar WebGL")]
+    // Configurações de tela do PC e do Steam Deck (o menu fica no BuildWindows)
     public static void ConfigurePlayerSettings()
     {
-        PlayerSettings.companyName = "JogoJapones";
-        PlayerSettings.productName = "JogoJapones";
-
-        // Gzip com fallback funciona em qualquer servidor (itch.io incluso) e no celular
-        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
-        PlayerSettings.WebGL.decompressionFallback = true;
-        PlayerSettings.WebGL.dataCaching = true;
-        PlayerSettings.defaultWebScreenWidth = 1280;
-        PlayerSettings.defaultWebScreenHeight = 720;
-
-        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
-        {
-            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL);
-        }
+        BuildWindows.ConfigurePlayer();
     }
 
     [MenuItem("JogoJapones/Setup/Recriar cena Prototype")]
@@ -175,7 +161,7 @@ public static class ProjectSetup
         follow.TrackerSettings.BindingMode = BindingMode.WorldSpace;
         follow.TrackerSettings.PositionDamping = new Vector3(0.4f, 0.4f, 0.4f);
 
-        GameObject canvasGo = CreateMobileJoystick();
+        GameObject canvasGo = CreateHudCanvas();
         HordeSpawner spawner = CreateHorde(player.transform, canvasGo);
         CreateCombat(player, sr, spawner, canvasGo);
 
@@ -215,11 +201,9 @@ public static class ProjectSetup
         return settings;
     }
 
-    // Canvas com joystick virtual (Input System OnScreenStick) no canto inferior esquerdo
-    private static GameObject CreateMobileJoystick()
+    // Canvas do HUD (escala pela resolução: 1920x1080 de referência) e EventSystem
+    private static GameObject CreateHudCanvas()
     {
-        Sprite circle = CreateCircleSprite();
-
         GameObject canvasGo = new GameObject("HUD Canvas");
         Canvas canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -232,31 +216,6 @@ public static class ProjectSetup
         GameObject eventSystem = new GameObject("EventSystem");
         eventSystem.AddComponent<EventSystem>();
         eventSystem.AddComponent<InputSystemUIInputModule>();
-
-        GameObject joyRoot = new GameObject("MobileJoystick", typeof(RectTransform));
-        joyRoot.transform.SetParent(canvasGo.transform, false);
-        RectTransform rootRt = (RectTransform)joyRoot.transform;
-        rootRt.anchorMin = Vector2.zero;
-        rootRt.anchorMax = Vector2.zero;
-        rootRt.pivot = new Vector2(0.5f, 0.5f);
-        rootRt.anchoredPosition = new Vector2(240f, 240f);
-        rootRt.sizeDelta = new Vector2(280f, 280f);
-        Image bg = joyRoot.AddComponent<Image>();
-        bg.sprite = circle;
-        bg.color = new Color(1f, 1f, 1f, 0.25f);
-        bg.raycastTarget = false;
-        joyRoot.AddComponent<MobileJoystickVisibility>();
-
-        GameObject knob = new GameObject("Knob", typeof(RectTransform));
-        knob.transform.SetParent(joyRoot.transform, false);
-        RectTransform knobRt = (RectTransform)knob.transform;
-        knobRt.sizeDelta = new Vector2(120f, 120f);
-        Image knobImg = knob.AddComponent<Image>();
-        knobImg.sprite = circle;
-        knobImg.color = new Color(1f, 1f, 1f, 0.7f);
-        OnScreenStick stick = knob.AddComponent<OnScreenStick>();
-        stick.controlPath = "<Gamepad>/leftStick";
-        stick.movementRange = 100f;
         return canvasGo;
     }
 
@@ -388,7 +347,6 @@ public static class ProjectSetup
             ("sanctuary", Object.FindFirstObjectByType<SanctuaryController>()), ("clock", Object.FindFirstObjectByType<RunClock>()));
         // Tela de derrota por cima de tudo
         panel.transform.SetAsLastSibling();
-        CreateOrientationHint(canvasGo.transform);
     }
 
     // Progressão (etapa 4): XP, joias, habilidades, passivas e tela de level-up
@@ -1207,25 +1165,6 @@ public static class ProjectSetup
             ("playerHealth", health));
     }
 
-    // Aviso "gire o celular" quando a tela está em pé (o HUD é para paisagem)
-    private static void CreateOrientationHint(Transform canvas)
-    {
-        GameObject hint = new GameObject("RotateHint", typeof(RectTransform));
-        Stretch(hint, canvas);
-        hint.AddComponent<Image>().color = new Color(0.04f, 0.03f, 0.06f, 1f);
-        Text text = CreateText(hint.transform, "Text", "Gire o celular\n<size=60>O jogo é jogado com a tela deitada</size>", 110,
-            new Color(1f, 0.85f, 0.3f), Vector2.zero);
-        ((RectTransform)text.transform).sizeDelta = new Vector2(1800f, 600f);
-        text.supportRichText = true;
-        hint.SetActive(false);
-        hint.transform.SetAsLastSibling();
-
-        GameObject watcher = new GameObject("OrientationWatcher");
-        watcher.transform.SetParent(canvas, false);
-        OrientationHint orientation = watcher.AddComponent<OrientationHint>();
-        SetRefs(orientation, ("hint", hint));
-    }
-
     private static Image CreateIconBox(Transform parent, string name, Vector2 position, Color border)
     {
         GameObject box = CreatePanel(parent, name, new Vector2(0.5f, 0.5f), position, new Vector2(170f, 170f),
@@ -1299,7 +1238,6 @@ public static class ProjectSetup
         CollectionPage upgradesPage = CreateCollectionPage(root, "UpgradesPage", "Habilidades", CollectionPage.Mode.Upgrades, catalog);
         CollectionPage recipesPage = CreateCollectionPage(root, "RecipesPage", "Fusões", CollectionPage.Mode.Recipes, catalog);
 
-        CreateOrientationHint(root);
         MainMenu menu = canvasGo.AddComponent<MainMenu>();
         SetRefs(menu, ("mainPanel", main), ("creaturesPage", creaturesPage), ("upgradesPage", upgradesPage),
             ("playButton", play), ("creaturesButton", creatures), ("upgradesButton", upgrades), ("profileText", profile),
@@ -2065,33 +2003,6 @@ public static class ProjectSetup
         importer.filterMode = FilterMode.Point;
         importer.mipmapEnabled = false;
         importer.textureCompression = TextureImporterCompression.Uncompressed;
-        importer.SaveAndReimport();
-        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
-    }
-
-    // Círculo branco 128x128 para o joystick
-    private static Sprite CreateCircleSprite()
-    {
-        string path = Root + "/Sprites/UI_Circle.png";
-        const int size = 128;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        float r = size * 0.5f - 1f;
-        Vector2 center = new Vector2(size * 0.5f, size * 0.5f);
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), center);
-                float a = Mathf.Clamp01(r - d + 0.5f);
-                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-            }
-        }
-        File.WriteAllBytes(path, tex.EncodeToPNG());
-        Object.DestroyImmediate(tex);
-        AssetDatabase.ImportAsset(path);
-        TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
-        importer.textureType = TextureImporterType.Sprite;
-        importer.mipmapEnabled = false;
         importer.SaveAndReimport();
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }

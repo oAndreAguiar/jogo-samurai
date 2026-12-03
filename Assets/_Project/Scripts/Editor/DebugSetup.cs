@@ -49,7 +49,7 @@ public static class DebugSetup
         so.ApplyModifiedPropertiesWithoutUndo();
 
         // Painéis de pausa continuam por cima
-        foreach (string panel in new[] { "LevelUpPanel", "FusionPanel", "MapPanel", "VictoryPanel", "GameOverPanel", "RotateHint" })
+        foreach (string panel in new[] { "LevelUpPanel", "FusionPanel", "MapPanel", "VictoryPanel", "GameOverPanel" })
         {
             Transform p = canvas.Find(panel);
             if (p != null) p.SetAsLastSibling();
