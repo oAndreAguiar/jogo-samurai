@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Boss_Geisha
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   displayName: Gueixa do Vento
-  description: "Chefe provis\xF3ria da segunda regi\xE3o. Abre o leque e solta rajadas de vento."
+  description: "Chefe provis\xF3ria da segunda regi\xE3o. Abre o leque e solta rajadas
+    de vento."
   sprite: {fileID: 1951303629259604939, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
   animations: {fileID: 11400000, guid: f0a464220642ffb0924f41faff02be83, type: 2}
   rank: 3
@@ -22,8 +23,10 @@ MonoBehaviour:
   moveSpeed: 2.4
   spawnWeight: 0
   spriteHeight: 0.7
+  healthBarHeight: 1.5
   maxHealth: 5000
   contactDamage: 35
+  rangedAttack: {fileID: 11400000, guid: e41650b78ebe4f84abf5446faa064154, type: 2}
   xpValue: 0
   coinValue: 100
   coinChance: 1

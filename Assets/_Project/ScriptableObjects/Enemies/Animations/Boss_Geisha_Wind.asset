@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b7526b2e556cab41b8ca8064a6807ab, type: 3}
+  m_Name: Boss_Geisha_Wind
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyRangedAttack
+  interval: 3.5
+  firstDelay: 2
+  minRange: 3.5
+  maxRange: 14
+  throwClip:
+    frames:
+    - {fileID: 2168193862550863670, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
+    - {fileID: 3298044273443254693, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
+    - {fileID: 1732967924493814685, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
+    - {fileID: 7506061239770845174, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
+    - {fileID: 5094010641246394458, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
+    - {fileID: 6360283742565369040, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
+    fps: 10
+    loop: 0
+  releaseFrame: 3
+  projectileClip:
+    frames:
+    - {fileID: 1138214895473785088, guid: 522deb3e29e20f44b9034c5dddfa0ddd, type: 3}
+    - {fileID: -4192421314911846954, guid: 522deb3e29e20f44b9034c5dddfa0ddd, type: 3}
+    fps: 8
+    loop: 1
+  projectileScale: 2
+  projectileSpeed: 9
+  launchHeight: 1.6
+  hitRadius: 1
+  explosionClip:
+    frames:
+    - {fileID: 6903491780284572469, guid: 522deb3e29e20f44b9034c5dddfa0ddd, type: 3}
+    - {fileID: -1072584617480267462, guid: 522deb3e29e20f44b9034c5dddfa0ddd, type: 3}
+    fps: 8
+    loop: 0
+  explosionScale: 2
+  explosionRadius: 1.6
+  damage: 25
+  phase2HealthFraction: 0.5
+  phase2Count: 3
+  phase2SpreadAngle: 50
+  phase2SpeedMultiplier: 1.6
+  phase2SignalTime: 0.8

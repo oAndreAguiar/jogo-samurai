@@ -78,7 +78,7 @@ public static class BossRangedSetup
     }
 
     // Fatia uma folha de uma linha só em quadros iguais (nomes: Folha_0, Folha_1...)
-    private static Sprite[] Slice(string name, int cellW, int cellH, float ppu, Vector2 pivot)
+    internal static Sprite[] Slice(string name, int cellW, int cellH, float ppu, Vector2 pivot)
     {
         string path = SpriteDir + name + ".png";
         AssetDatabase.ImportAsset(path);
