@@ -24,6 +24,42 @@ public static class EnvironmentSetup
     // Canal com ponte ao sul da vila
     private const bool BuildCanal = false;
 
+    // Chão: o mapa vai de -MapHalf a +MapHalf; a máscara tem MaskPixelsPerMeter pixels por metro
+    private const float MapHalf = 50f;
+    private const int MaskPixelsPerMeter = 4;
+    private const string GeneratedDir = EnvDir + "/Generated";
+    private const string MaskPath = GeneratedDir + "/Village_GroundMask.png";
+    private const string NoisePath = GeneratedDir + "/Village_GroundNoise.png";
+
+    // Traçado das ruas (metros). Cada rua é uma linha com largura; a pedra fica por cima da terra.
+    private struct StreetLine
+    {
+        public Vector2 from;
+        public Vector2 to;
+        public float width;
+        public StreetLine(float x1, float z1, float x2, float z2, float width)
+        {
+            from = new Vector2(x1, z1);
+            to = new Vector2(x2, z2);
+            this.width = width;
+        }
+    }
+
+    private static readonly StreetLine[] DirtStreets =
+    {
+        new StreetLine(-52f, 0f, 52f, 0f, 5f),       // rua de terra principal (leste-oeste)
+        new StreetLine(-52f, -26f, 52f, -26f, 3.5f), // viela sul
+        new StreetLine(-48f, 14f, 48f, 14f, 3.5f),   // viela norte, em frente ao bairro do santuário
+        new StreetLine(-22f, -46f, -22f, 14f, 3.5f), // viela oeste
+        new StreetLine(22f, -46f, 22f, 14f, 3.5f),   // viela leste
+    };
+
+    private static readonly StreetLine[] StoneStreets =
+    {
+        new StreetLine(0f, -52f, 0f, 16f, 6f),       // rua de pedra (norte-sul) até a praça
+        new StreetLine(-11f, 20.5f, 11f, 20.5f, 11f),  // praça em frente ao santuário
+    };
+
     [MenuItem("JogoJapones/Setup/Montar vila (cenário)")]
     public static void BuildVillage()
     {
@@ -32,12 +68,13 @@ public static class EnvironmentSetup
         ImportGroundTextures();
         ImportSprites();
 
-        // ---- Chão: grama ----
-        Material ground = LoadOrCreateMaterial("M_Ground");
-        ground.SetTexture("_BaseMap", Load<Texture2D>("Env_Ground_Grass"));
-        ground.SetTextureScale("_BaseMap", new Vector2(25f, 25f)); // um "ladrilho" a cada 4 m
-        ground.SetColor("_BaseColor", Color.white);
-        EditorUtility.SetDirty(ground);
+        // ---- Chão: grama, terra e pedra num material só, escolhidos pela máscara do mapa ----
+        GameObject groundObject = GameObject.Find("Ground");
+        Material ground = BuildGroundMaterial();
+        if (groundObject != null)
+        {
+            groundObject.GetComponent<MeshRenderer>().sharedMaterial = ground;
+        }
 
         // Tira os blocos cinza provisórios (degrau, rampa, torii de cubos)
         GameObject oldBlocks = GameObject.Find("Blocks");
@@ -54,17 +91,9 @@ public static class EnvironmentSetup
         Transform village = new GameObject("Village").transform;
         Quaternion faceCamera = Quaternion.Euler(50f, 0f, 0f); // mesma inclinação da câmera do jogo
 
-        // ---- Ruas ----
-        Transform streets = Child(village, "Streets");
-        Material stone = StreetMaterial("M_Street_Stone", "Env_Ground_StonePlain");
-        Material dirt = StreetMaterial("M_Street_Dirt", "Env_Ground_DirtPlain");
-        Street(streets, "MainStreet", new Vector3(0f, 0.02f, 0f), new Vector2(6f, 92f), stone);
-        Street(streets, "CrossStreet", new Vector3(0f, 0.015f, 0f), new Vector2(92f, 5f), dirt);
-        Street(streets, "ShrinePath", new Vector3(0f, 0.025f, 26f), new Vector2(10f, 8f), stone);
-
         // ---- Bordas do mapa: paredes invisíveis (o chão vai de -50 a +50) ----
         Transform bounds = Child(village, "MapBounds");
-        const float half = 50f;
+        const float half = MapHalf;
         BoundsWall(bounds, "North", new Vector3(0f, 0f, half + 0.5f), new Vector3(half * 2f + 2f, 6f, 1f));
         BoundsWall(bounds, "South", new Vector3(0f, 0f, -half - 0.5f), new Vector3(half * 2f + 2f, 6f, 1f));
         BoundsWall(bounds, "East", new Vector3(half + 0.5f, 0f, 0f), new Vector3(1f, 6f, half * 2f + 2f));
@@ -91,62 +120,99 @@ public static class EnvironmentSetup
         }
 
         // ---- Construções (com colisão na base) ----
+        // As casas ficam de frente para a rua ao sul delas (a câmera olha para o norte).
         Transform buildings = Child(village, "Buildings");
-        Building(buildings, "House_Blue1", new Vector3(-10f, 0f, 8f), faceCamera, 3.5f);
-        Building(buildings, "Shop_Wood1", new Vector3(11f, 0f, 8f), faceCamera, 3.5f);
-        Building(buildings, "House_Blue2", new Vector3(-23f, 0f, 10f), faceCamera, 3.5f);
-        Building(buildings, "Shop_Wood2", new Vector3(24f, 0f, 9f), faceCamera, 3.5f);
-        Building(buildings, "Storehouse_White", new Vector3(-36f, 0f, 13f), faceCamera, 3.5f);
-        Building(buildings, "Longhouse", new Vector3(30f, 0f, 27f), faceCamera, 3.5f);
-        Building(buildings, "Shrine_Torii", new Vector3(0f, 0f, 32f), faceCamera, 3f);
-        Building(buildings, "House_Blue2", new Vector3(-12f, 0f, -16f), faceCamera, 3.5f);
-        Building(buildings, "Shop_Wood2", new Vector3(13f, 0f, -17f), faceCamera, 3.5f);
-        Building(buildings, "Storehouse_White", new Vector3(30f, 0f, -21f), faceCamera, 3.5f);
-        Building(buildings, "Longhouse", new Vector3(-28f, 0f, -27f), faceCamera, 3.5f);
-        Building(buildings, "House_Blue1", new Vector3(-30f, 0f, 30f), faceCamera, 3.5f);
+        // Praça do santuário, no fim da rua de pedra
+        Building(buildings, "Shrine_Torii", new Vector3(0f, 0f, 28f), faceCamera, 3f);
+        // Fileira ao norte da rua de terra (z = 0)
+        Building(buildings, "Longhouse", new Vector3(-36f, 0f, 4.5f), faceCamera, 3.5f);
+        Building(buildings, "House_Blue1", new Vector3(-16.5f, 0f, 4.5f), faceCamera, 3.5f);
+        Building(buildings, "Shop_Wood1", new Vector3(-8.5f, 0f, 4.5f), faceCamera, 3.5f);
+        Building(buildings, "Shop_Wood2", new Vector3(8.5f, 0f, 4.5f), faceCamera, 3.5f);
+        Building(buildings, "House_Blue2", new Vector3(16.5f, 0f, 4.5f), faceCamera, 3.5f);
+        Building(buildings, "Storehouse_White", new Vector3(30f, 0f, 4.5f), faceCamera, 3.5f);
+        Building(buildings, "House_Blue1", new Vector3(39f, 0f, 4.5f), faceCamera, 3.5f);
+        // Fileira ao norte da viela sul (z = -26)
+        Building(buildings, "House_Blue2", new Vector3(-42f, 0f, -22.5f), faceCamera, 3.5f);
+        Building(buildings, "Shop_Wood2", new Vector3(-32f, 0f, -22.5f), faceCamera, 3.5f);
+        Building(buildings, "Storehouse_White", new Vector3(-15.5f, 0f, -22.5f), faceCamera, 3.5f);
+        Building(buildings, "House_Blue1", new Vector3(-7.5f, 0f, -22.5f), faceCamera, 3.5f);
+        Building(buildings, "Shop_Wood1", new Vector3(8.5f, 0f, -22.5f), faceCamera, 3.5f);
+        Building(buildings, "House_Blue2", new Vector3(16.5f, 0f, -22.5f), faceCamera, 3.5f);
+        Building(buildings, "Longhouse", new Vector3(37f, 0f, -22.5f), faceCamera, 3.5f);
+        // Bairro norte, ao lado da praça (de frente para a viela z = 14)
+        Building(buildings, "House_Blue2", new Vector3(-31f, 0f, 17.5f), faceCamera, 3.5f);
+        Building(buildings, "Storehouse_White", new Vector3(-40f, 0f, 17.5f), faceCamera, 3.5f);
+        Building(buildings, "Shop_Wood1", new Vector3(31f, 0f, 17.5f), faceCamera, 3.5f);
+        Building(buildings, "House_Blue1", new Vector3(40f, 0f, 17.5f), faceCamera, 3.5f);
 
-        // Muros e cercas
-        Building(buildings, "Wall_StoneCorner", new Vector3(40f, 0f, 36f), faceCamera, 2f);
-        Building(buildings, "Wall_StoneSmall", new Vector3(-41f, 0f, -8f), faceCamera, 1.5f);
-        Building(buildings, "Wall_StoneSmall", new Vector3(41f, 0f, -8f), faceCamera, 1.5f);
-        Building(buildings, "Fence_Wood1", new Vector3(-17f, 0f, 5f), faceCamera, 1.2f);
-        Building(buildings, "Fence_Wood2", new Vector3(18f, 0f, 5f), faceCamera, 1.2f);
-        Building(buildings, "Fence_Wood3", new Vector3(-19f, 0f, -11f), faceCamera, 1.2f);
-        Building(buildings, "Fence_Wood1", new Vector3(20f, 0f, -12f), faceCamera, 1.2f);
+        // Muros e cercas fechando os quintais (atrás das fileiras)
+        Building(buildings, "Wall_StoneCorner", new Vector3(-44f, 0f, 30f), faceCamera, 2f);
+        Building(buildings, "Wall_StoneSmall", new Vector3(-13f, 0f, 22f), faceCamera, 1.5f);
+        Building(buildings, "Wall_StoneSmall", new Vector3(13f, 0f, 22f), faceCamera, 1.5f);
+        Building(buildings, "Fence_Wood1", new Vector3(-17f, 0f, 12f), faceCamera, 1.2f);
+        Building(buildings, "Fence_Wood2", new Vector3(-9f, 0f, 12f), faceCamera, 1.2f);
+        Building(buildings, "Fence_Wood1", new Vector3(9f, 0f, 12f), faceCamera, 1.2f);
+        Building(buildings, "Fence_Wood3", new Vector3(17f, 0f, 12f), faceCamera, 1.2f);
+        Building(buildings, "Fence_Wood3", new Vector3(-16f, 0f, -15f), faceCamera, 1.2f);
+        Building(buildings, "Fence_Wood1", new Vector3(-8f, 0f, -15f), faceCamera, 1.2f);
+        Building(buildings, "Fence_Wood2", new Vector3(8f, 0f, -15f), faceCamera, 1.2f);
+        Building(buildings, "Fence_Wood1", new Vector3(16f, 0f, -15f), faceCamera, 1.2f);
 
         // ---- Natureza e objetos ----
         Transform props = Child(village, "Props");
-        // Pinheiros e bordos (tronco com colisão pequena)
-        Vector3[] pines = { new Vector3(-18f, 0f, 22f), new Vector3(18f, 0f, 20f), new Vector3(-42f, 0f, 26f), new Vector3(42f, 0f, 44f),
-                            new Vector3(-31f, 0f, -40f), new Vector3(24f, 0f, -36f), new Vector3(6f, 0f, -42f), new Vector3(-9f, 0f, 42f) };
+        // Borda do mapa fechada por mata: pinheiros e bordos no norte e nas laterais, bambu e pedras no sul
+        for (float x = -45f; x <= 45f; x += 7.5f)
+        {
+            Prop(props, Mathf.Abs(x) % 15f < 1f ? "Tree_Maple" : "Tree_Pine", new Vector3(x + Jitter(x, 1.5f), 0f, 45.5f + Jitter(x + 3f, 1f)), faceCamera, BuildingPpu, 0.6f);
+        }
+        for (float z = -38f; z <= 38f; z += 6.5f)
+        {
+            if (Mathf.Abs(z) < 3.5f || Mathf.Abs(z + 26f) < 3f) continue; // deixa a saída das ruas aberta
+            string tree = Mathf.Abs(z) % 13f < 1f ? "Bamboo" : "Tree_Pine";
+            Prop(props, tree, new Vector3(-46.5f + Jitter(z, 1f), 0f, z), faceCamera, BuildingPpu, 0.6f);
+            Prop(props, tree, new Vector3(46.5f + Jitter(z + 5f, 1f), 0f, z + 2f), faceCamera, BuildingPpu, 0.6f);
+        }
+        for (float x = -44f; x <= 44f; x += 5f)
+        {
+            if (Mathf.Abs(x) < 5f) continue; // fim da rua de pedra
+            bool rock = Mathf.Abs(x) % 20f < 3f;
+            Prop(props, rock ? "Rocks" : "Bamboo", new Vector3(x + Jitter(x, 1f), 0f, -47f), faceCamera, rock ? PropPpu : BuildingPpu, 0.5f);
+        }
+        // Árvores dentro da vila (quintais e praça)
+        Vector3[] pines = { new Vector3(-25f, 0f, 9f), new Vector3(26f, 0f, 9f), new Vector3(-36f, 0f, -12f), new Vector3(36f, 0f, -11f),
+                            new Vector3(-28f, 0f, 28f), new Vector3(28f, 0f, 28f), new Vector3(-9f, 0f, -37f), new Vector3(-15f, 0f, 36f), new Vector3(16f, 0f, 38f) };
         foreach (Vector3 p in pines) Prop(props, "Tree_Pine", p, faceCamera, BuildingPpu, 0.6f);
-        Vector3[] maples = { new Vector3(-26f, 0f, -6f), new Vector3(34f, 0f, 4f), new Vector3(9f, 0f, 21f), new Vector3(-14f, 0f, 30f),
-                             new Vector3(-40f, 0f, 40f), new Vector3(40f, 0f, -38f) };
+        Vector3[] maples = { new Vector3(-13f, 0f, 18f), new Vector3(13f, 0f, 17f), new Vector3(-27f, 0f, -36f), new Vector3(27f, 0f, -37f),
+                             new Vector3(-12f, 0f, -9f), new Vector3(40f, 0f, 30f) };
         foreach (Vector3 p in maples) Prop(props, "Tree_Maple", p, faceCamera, BuildingPpu, 0.5f);
-        // Moitas de bambu
-        Vector3[] bamboo = { new Vector3(-38f, 0f, -16f), new Vector3(-36f, 0f, -13f), new Vector3(-40f, 0f, -12f),
-                             new Vector3(38f, 0f, 15f), new Vector3(40f, 0f, 18f), new Vector3(36f, 0f, 19f),
-                             new Vector3(-20f, 0f, 40f), new Vector3(-17f, 0f, 42f) };
+        Vector3[] bamboo = { new Vector3(-38f, 0f, 30f), new Vector3(-35f, 0f, 31f), new Vector3(12f, 0f, -9f), new Vector3(14f, 0f, -11f),
+                             new Vector3(-40f, 0f, -36f), new Vector3(40f, 0f, -36f),
+                             new Vector3(-6f, 0f, 37f), new Vector3(-3.5f, 0f, 38f), new Vector3(7f, 0f, 36f) };
         foreach (Vector3 p in bamboo) Prop(props, "Bamboo", p, faceCamera, BuildingPpu, 0.4f);
-        // Lanternas de pedra na rua principal e no santuário
-        Prop(props, "Lantern_Stone1", new Vector3(-4f, 0f, 16f), faceCamera, PropPpu, 0.4f);
-        Prop(props, "Lantern_Stone2", new Vector3(4f, 0f, 16f), faceCamera, PropPpu, 0.4f);
-        Prop(props, "Lantern_Stone1", new Vector3(-5f, 0f, 27f), faceCamera, PropPpu, 0.4f);
-        Prop(props, "Lantern_Stone2", new Vector3(5f, 0f, 27f), faceCamera, PropPpu, 0.4f);
-        Prop(props, "Lantern_Stone1", new Vector3(-4f, 0f, -11f), faceCamera, PropPpu, 0.4f);
-        Prop(props, "Lantern_Stone2", new Vector3(4f, 0f, -11f), faceCamera, PropPpu, 0.4f);
-        // Carroça, bancos, vasos e pedras
-        Prop(props, "Cart", new Vector3(7f, 0f, -13f), faceCamera, PropPpu, 1f);
-        Prop(props, "Bench1", new Vector3(-8f, 0f, -6f), faceCamera, PropPpu, 0f);
-        Prop(props, "Bench2", new Vector3(8f, 0f, -6f), faceCamera, PropPpu, 0f);
-        Prop(props, "Bench1", new Vector3(-7f, 0f, 22f), faceCamera, PropPpu, 0f);
-        Prop(props, "Plant_Pot1", new Vector3(-5f, 0f, 6f), faceCamera, PropPpu, 0f);
-        Prop(props, "Plant_Pot2", new Vector3(15f, 0f, 5f), faceCamera, PropPpu, 0f);
-        Prop(props, "Plant_PotSmall", new Vector3(-17f, 0f, -12f), faceCamera, PropPpu, 0f);
-        Prop(props, "Plant_Pot1", new Vector3(26f, 0f, -18f), faceCamera, PropPpu, 0f);
-        Prop(props, "Rocks", new Vector3(20f, 0f, -7f), faceCamera, PropPpu, 0.6f);
-        Prop(props, "Rocks", new Vector3(-24f, 0f, 17f), faceCamera, PropPpu, 0.6f);
-        Prop(props, "Rocks", new Vector3(34f, 0f, -26f), faceCamera, PropPpu, 0.6f);
+        // Lanternas de pedra em fila na rua principal e em volta da praça
+        for (float z = -40f; z <= 8f; z += 12f)
+        {
+            Prop(props, "Lantern_Stone1", new Vector3(-4.2f, 0f, z), faceCamera, PropPpu, 0.4f);
+            Prop(props, "Lantern_Stone2", new Vector3(4.2f, 0f, z), faceCamera, PropPpu, 0.4f);
+        }
+        Prop(props, "Lantern_Stone1", new Vector3(-6f, 0f, 25f), faceCamera, PropPpu, 0.4f);
+        Prop(props, "Lantern_Stone2", new Vector3(6f, 0f, 25f), faceCamera, PropPpu, 0.4f);
+        // Carroça, bancos, vasos e pedras nas ruas e quintais
+        Prop(props, "Cart", new Vector3(-27f, 0f, -4f), faceCamera, PropPpu, 1f);
+        Prop(props, "Bench1", new Vector3(-8f, 0f, 16f), faceCamera, PropPpu, 0f);
+        Prop(props, "Bench2", new Vector3(8f, 0f, 16f), faceCamera, PropPpu, 0f);
+        Prop(props, "Bench1", new Vector3(26f, 0f, -30f), faceCamera, PropPpu, 0f);
+        Prop(props, "Plant_Pot1", new Vector3(-12.5f, 0f, 3.5f), faceCamera, PropPpu, 0f);
+        Prop(props, "Plant_Pot2", new Vector3(12.5f, 0f, 3.5f), faceCamera, PropPpu, 0f);
+        Prop(props, "Plant_PotSmall", new Vector3(-11.5f, 0f, -23f), faceCamera, PropPpu, 0f);
+        Prop(props, "Plant_Pot1", new Vector3(12.5f, 0f, -23f), faceCamera, PropPpu, 0f);
+        Prop(props, "Plant_Pot2", new Vector3(35f, 0f, 3.5f), faceCamera, PropPpu, 0f);
+        Prop(props, "Rocks", new Vector3(31f, 0f, -6f), faceCamera, PropPpu, 0.6f);
+        Prop(props, "Rocks", new Vector3(-31f, 0f, 9f), faceCamera, PropPpu, 0.6f);
+        Prop(props, "Rocks", new Vector3(18f, 0f, 30f), faceCamera, PropPpu, 0.6f);
+        Prop(props, "Rocks", new Vector3(-24f, 0f, 38f), faceCamera, PropPpu, 0.6f);
+        Prop(props, "Cart", new Vector3(30f, 0f, 36f), faceCamera, PropPpu, 1f);
 
         // ---- Ordem de desenho pelo pé (quem está atrás de uma casa fica escondido) ----
         GraphicsSettings.transparencySortMode = TransparencySortMode.CustomAxis;
@@ -298,13 +364,160 @@ public static class EnvironmentSetup
         return root;
     }
 
+    // ---------------- chão ----------------
+
+    // Monta o material do chão: ladrilhos sem emenda + máscara das ruas + ruído das bordas
+    private static Material BuildGroundMaterial()
+    {
+        Directory.CreateDirectory(GeneratedDir);
+        WriteGroundMask();
+        WriteNoise();
+        AssetDatabase.ImportAsset(MaskPath);
+        AssetDatabase.ImportAsset(NoisePath);
+        SetDataTextureImport(MaskPath, TextureWrapMode.Clamp);
+        SetDataTextureImport(NoisePath, TextureWrapMode.Repeat);
+
+        string path = Root + "/Materials/M_GroundSplat.mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(Shader.Find("JogoJapones/GroundSplat"));
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetTexture("_GrassTex", Load<Texture2D>("Env_Ground_GrassTile"));
+        m.SetTexture("_DirtTex", Load<Texture2D>("Env_Ground_DirtTile"));
+        m.SetTexture("_StoneTex", Load<Texture2D>("Env_Ground_StoneTile"));
+        m.SetTexture("_MaskTex", AssetDatabase.LoadAssetAtPath<Texture2D>(MaskPath));
+        m.SetTexture("_NoiseTex", AssetDatabase.LoadAssetAtPath<Texture2D>(NoisePath));
+        m.SetVector("_MapRect", new Vector4(-MapHalf, -MapHalf, MapHalf * 2f, MapHalf * 2f));
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // Máscara: R = terra, G = pedra. Valor 0,5 é a borda da rua; a transição suave deixa o ruído
+    // do shader entortar a borda.
+    private static void WriteGroundMask()
+    {
+        int size = Mathf.RoundToInt(MapHalf * 2f * MaskPixelsPerMeter);
+        Texture2D mask = new Texture2D(size, size, TextureFormat.RGB24, false);
+        Color32[] pixels = new Color32[size * size];
+        const float softness = 2.5f; // metros de transição dos dois lados da borda
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                Vector2 p = new Vector2(-MapHalf + (x + 0.5f) / MaskPixelsPerMeter, -MapHalf + (y + 0.5f) / MaskPixelsPerMeter);
+                // Ruas um pouco tortas: a largura varia devagar ao longo do mapa
+                float wobble = (Mathf.PerlinNoise(p.x * 0.07f + 13f, p.y * 0.07f + 7f) - 0.5f) * 1.4f;
+                float dirt = Mathf.Clamp01(0.5f - (DistanceToStreets(p, DirtStreets) - wobble) / (softness * 2f));
+                float stone = Mathf.Clamp01(0.5f - (DistanceToStreets(p, StoneStreets) - wobble * 0.4f) / (softness * 2f));
+                pixels[y * size + x] = new Color32((byte)(dirt * 255f), (byte)(stone * 255f), 0, 255);
+            }
+        }
+        mask.SetPixels32(pixels);
+        File.WriteAllBytes(MaskPath, mask.EncodeToPNG());
+        Object.DestroyImmediate(mask);
+    }
+
+    // Distância (com sinal: negativa dentro) até a rua mais próxima
+    private static float DistanceToStreets(Vector2 p, StreetLine[] streets)
+    {
+        float best = float.MaxValue;
+        foreach (StreetLine s in streets)
+        {
+            Vector2 a = s.from;
+            Vector2 b = s.to;
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            Vector2 closest = a + ab * t;
+            // Ponta reta (retângulo) em vez de arredondada
+            Vector2 dir = ab.normalized;
+            Vector2 d = p - closest;
+            float along = Mathf.Abs(Vector2.Dot(p - (a + b) * 0.5f, dir)) - ab.magnitude * 0.5f;
+            float across = Mathf.Abs(dir.x * d.y - dir.y * d.x) - s.width * 0.5f;
+            float distance = Mathf.Max(along, across);
+            best = Mathf.Min(best, distance);
+        }
+        return best;
+    }
+
+    // Ruído de valor que se repete sem emenda (64x64), para as bordas das ruas
+    private static void WriteNoise()
+    {
+        const int size = 64;
+        Texture2D noise = new Texture2D(size, size, TextureFormat.RGB24, false);
+        Color32[] pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float v = 0f;
+                float amplitude = 0.5f;
+                for (int octave = 0, cells = 4; octave < 3; octave++, cells *= 2)
+                {
+                    v += TileableValueNoise(x * cells / (float)size, y * cells / (float)size, cells, octave) * amplitude;
+                    amplitude *= 0.5f;
+                }
+                byte b = (byte)(Mathf.Clamp01(v / 0.875f) * 255f);
+                pixels[y * size + x] = new Color32(b, b, b, 255);
+            }
+        }
+        noise.SetPixels32(pixels);
+        File.WriteAllBytes(NoisePath, noise.EncodeToPNG());
+        Object.DestroyImmediate(noise);
+    }
+
+    private static float TileableValueNoise(float x, float y, int period, int seed)
+    {
+        int x0 = Mathf.FloorToInt(x);
+        int y0 = Mathf.FloorToInt(y);
+        float fx = x - x0;
+        float fy = y - y0;
+        fx = fx * fx * (3f - 2f * fx);
+        fy = fy * fy * (3f - 2f * fy);
+        float a = Hash(x0 % period, y0 % period, seed);
+        float b = Hash((x0 + 1) % period, y0 % period, seed);
+        float c = Hash(x0 % period, (y0 + 1) % period, seed);
+        float d = Hash((x0 + 1) % period, (y0 + 1) % period, seed);
+        return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
+    }
+
+    private static float Hash(int x, int y, int seed)
+    {
+        unchecked
+        {
+            int h = x * 374761393 + y * 668265263 + seed * 2147483647;
+            h = (h ^ (h >> 13)) * 1274126177;
+            return ((h ^ (h >> 16)) & 0xFFFF) / 65535f;
+        }
+    }
+
+    // Deslocamento fixo (sempre igual para o mesmo valor) para as árvores não ficarem em fila perfeita
+    private static float Jitter(float seed, float amount)
+    {
+        return (Hash(Mathf.RoundToInt(seed * 10f), 7, 3) - 0.5f) * 2f * amount;
+    }
+
+    private static void SetDataTextureImport(string path, TextureWrapMode wrap)
+    {
+        TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Default;
+        importer.sRGBTexture = false;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.wrapMode = wrap;
+        importer.mipmapEnabled = false;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+    }
+
     // ---------------- importação ----------------
 
     private static void ImportGroundTextures()
     {
         foreach (string name in new[] { "Env_Ground_Grass", "Env_Ground_DirtPlain", "Env_Ground_StonePlain",
                                          "Env_Ground_Dirt", "Env_Ground_Stone", "Env_Ground_GrassDirt", "Env_Ground_Canal",
-                                         "Env_Ground_CanalStraight", "Env_Ground_CanalVertical" })
+                                         "Env_Ground_CanalStraight", "Env_Ground_CanalVertical",
+                                         "Env_Ground_GrassTile", "Env_Ground_DirtTile", "Env_Ground_StoneTile" })
         {
             string path = EnvDir + "/" + name + ".png";
             AssetDatabase.ImportAsset(path);
@@ -312,7 +525,8 @@ public static class EnvironmentSetup
             if (importer == null) continue;
             importer.textureType = TextureImporterType.Default;
             importer.filterMode = FilterMode.Point;
-            importer.wrapMode = TextureWrapMode.Mirror; // espelhar esconde as emendas do ladrilho
+            // Os ladrilhos novos (*Tile) já não têm emenda e se repetem; os antigos espelham
+            importer.wrapMode = name.EndsWith("Tile") ? TextureWrapMode.Repeat : TextureWrapMode.Mirror;
             importer.mipmapEnabled = false;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
