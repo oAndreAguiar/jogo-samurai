@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// Cria Test_PixelArt3D com: câmera de baixa resolução (PixelArtCamera) no mesmo ângulo do jogo,
 /// sol de fim de tarde com sombras, modelos 3D do kit de natureza (Quaternius, CC0) com luz em faixas
 /// e contorno, chão com a textura de grama da vila, algumas peças da vila em sprite, lanternas
-/// com luz, raios de luz (tecla V liga/desliga) e o ronin andando (WASD).
+/// com luz, raios de luz (desligados; tecla V liga/desliga) e o ronin andando (WASD).
 /// Menu: JogoJapones > Teste > Montar cena Pixel Art 3D
 /// </summary>
 public static class PixelArt3DSetup

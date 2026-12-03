@@ -4,11 +4,13 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Raios de luz (god rays) feitos com camadas horizontais empilhadas que seguem a câmera.
 /// Cada camada usa o shader GodRays, que lê a sombra do sol na sua altura; juntas formam feixes.
-/// Tecla V liga/desliga (para comparar no teste).
+/// Começa desligado (startEnabled); a tecla V liga/desliga para comparar no teste.
 /// </summary>
 public class GodRaysVolume : MonoBehaviour
 {
     [SerializeField] private Material material;
+    [Tooltip("Começa ligado? (desligado por padrão; a tecla V liga no teste)")]
+    [SerializeField] private bool startEnabled = false;
     [Tooltip("Quantas camadas (mais camadas = feixes mais contínuos, mais custo).")]
     [SerializeField] private int layerCount = 24;
     [Tooltip("Altura da camada mais baixa e da mais alta (m).")]
@@ -39,6 +41,7 @@ public class GodRaysVolume : MonoBehaviour
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
         }
+        layersRoot.SetActive(startEnabled);
     }
 
     private void LateUpdate()
