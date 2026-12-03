@@ -605,7 +605,7 @@ public static class ProjectSetup
         string enemiesDir = Root + "/ScriptableObjects/Enemies";
         string worldDir = Root + "/ScriptableObjects/World";
         EnemyData oni = AssetDatabase.LoadAssetAtPath<EnemyData>(enemiesDir + "/Enemy_Oni.asset");
-        EnemyData flame = AssetDatabase.LoadAssetAtPath<EnemyData>(enemiesDir + "/Enemy_Hitodama.asset");
+        EnemyData flame = AssetDatabase.LoadAssetAtPath<EnemyData>(enemiesDir + "/Enemy_OniBlue.asset");
 
         // Elites e guardiões: mesmos sprites provisórios, maiores e com outra cor
         EnemyData redOni = CreateSpecialEnemy(enemiesDir + "/Elite_RedOni.asset", "Oni Vermelho", oni.sprite, EnemyRank.Elite,

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 87633ce54fbaaa24ab4a42720df7f048, type: 3}
-  m_Name: Enemy_Hitodama
+  m_Name: Enemy_OniBlue
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   displayName: Oni Azul
   description: "Oni \xE1gil de cabelos brancos que ataca com duas adagas. R\xE1pida e fr\xE1gil."
