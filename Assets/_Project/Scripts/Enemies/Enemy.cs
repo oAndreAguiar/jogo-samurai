@@ -55,7 +55,7 @@ public class Enemy : MonoBehaviour
     private static readonly Color SignalColor = new Color(1f, 0.75f, 0.2f);
 
     // ---- Animação (só quando o EnemyData tem "animations") ----
-    private enum AnimState { Walk, Idle, Attack, Hurt, Death, Cast }
+    private enum AnimState { Walk, Run, Idle, Attack, Hurt, Death, Cast }
     private EnemyAnimationSet anims;
     private AnimState animState;
     private SpriteClip clip;
@@ -182,7 +182,7 @@ public class Enemy : MonoBehaviour
             }
             else
             {
-                AnimState wanted = moving ? AnimState.Walk : AnimState.Idle;
+                AnimState wanted = !moving ? AnimState.Idle : (UsesRun ? AnimState.Run : AnimState.Walk);
                 if (wanted != animState)
                 {
                     Play(wanted);
@@ -250,6 +250,7 @@ public class Enemy : MonoBehaviour
         switch (state)
         {
             case AnimState.Idle: clip = anims.idle.IsEmpty ? anims.walk : anims.idle; break;
+            case AnimState.Run: clip = anims.run; break;
             case AnimState.Attack: clip = anims.attack; break;
             case AnimState.Hurt: clip = anims.hurt; break;
             case AnimState.Death: clip = anims.death; break;
@@ -273,6 +274,9 @@ public class Enemy : MonoBehaviour
             spriteRenderer.sprite = sprite;
         }
     }
+
+    // Acelerado (fase 2) e com animação de corrida: corre em vez de andar
+    private bool UsesRun => anims.run != null && !anims.run.IsEmpty && SpeedMultiplier >= anims.runSpeedThreshold;
 
     public void SetFacingLeft(bool left)
     {

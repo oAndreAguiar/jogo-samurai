@@ -11,6 +11,10 @@ public class EnemyAnimationSet : ScriptableObject
     [Tooltip("Parado (ex.: quando já está colado no jogador e não está atacando).")]
     public SpriteClip idle;
     public SpriteClip walk;
+    [Tooltip("Opcional: corrida/deslize, no lugar do andar quando o inimigo está acelerado (ex.: boss na segunda fase).")]
+    public SpriteClip run;
+    [Tooltip("A partir deste multiplicador de velocidade toca a corrida em vez do andar.")]
+    public float runSpeedThreshold = 1.2f;
     [Tooltip("Toca quando encosta no jogador (e quando o boss solta o golpe).")]
     public SpriteClip attack;
     public SpriteClip hurt;

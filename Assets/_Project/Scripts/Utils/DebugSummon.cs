@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// Atalhos de teste: J chama o Oni Alfa e K chama o Boss 1 (também por botões na tela).
+/// Atalhos de teste: J chama o Oni Alfa, K chama o Boss 1 e L chama a Gueixa (boss da fase 2) (também por botões na tela).
 /// Se ele já estiver em campo, apertar de novo mata ele.
 /// Ferramenta de desenvolvimento: tirar antes de publicar.
 /// </summary>
@@ -12,16 +12,20 @@ public class DebugSummon : MonoBehaviour
     [SerializeField] private HordeSpawner spawner;
     [SerializeField] private EnemyData alpha;
     [SerializeField] private EnemyData boss;
+    [SerializeField] private EnemyData geisha;
     [SerializeField] private Button alphaButton;
     [SerializeField] private Button bossButton;
+    [SerializeField] private Button geishaButton;
 
     private Enemy alphaInstance;
     private Enemy bossInstance;
+    private Enemy geishaInstance;
 
     private void Awake()
     {
         alphaButton.onClick.AddListener(ToggleAlpha);
         bossButton.onClick.AddListener(ToggleBoss);
+        if (geishaButton != null) geishaButton.onClick.AddListener(ToggleGeisha);
     }
 
     private void Update()
@@ -32,6 +36,7 @@ public class DebugSummon : MonoBehaviour
         }
         if (Keyboard.current.jKey.wasPressedThisFrame) ToggleAlpha();
         if (Keyboard.current.kKey.wasPressedThisFrame) ToggleBoss();
+        if (Keyboard.current.lKey.wasPressedThisFrame) ToggleGeisha();
     }
 
     public void ToggleAlpha()
@@ -42,6 +47,11 @@ public class DebugSummon : MonoBehaviour
     public void ToggleBoss()
     {
         bossInstance = Toggle(bossInstance, boss);
+    }
+
+    public void ToggleGeisha()
+    {
+        if (geisha != null) geishaInstance = Toggle(geishaInstance, geisha);
     }
 
     // Em campo: mata. Fora de campo: chama (fora da tela, como os outros).

@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Coloca na cena Prototype os atalhos de teste (J = Oni Alfa, K = Boss 1) com botões na tela.
+/// Coloca na cena Prototype os atalhos de teste (J = Oni Alfa, K = Boss 1, L = Gueixa) com botões na tela.
 /// Menu: JogoJapones > Setup > Atalhos de teste
 /// </summary>
 public static class DebugSetup
@@ -31,10 +31,11 @@ public static class DebugSetup
         rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
         rt.pivot = new Vector2(0f, 1f);
         rt.anchoredPosition = new Vector2(24f, -236f);
-        rt.sizeDelta = new Vector2(420f, 60f);
+        rt.sizeDelta = new Vector2(630f, 60f);
 
         Button alpha = SmallButton(root.transform, "AlphaButton", "Alfa (J)", new Vector2(0f, 0f));
         Button boss = SmallButton(root.transform, "BossButton", "Boss (K)", new Vector2(210f, 0f));
+        Button geisha = SmallButton(root.transform, "GeishaButton", "Gueixa (L)", new Vector2(420f, 0f));
 
         DebugSummon summon = root.AddComponent<DebugSummon>();
         SerializedObject so = new SerializedObject(summon);
@@ -43,6 +44,8 @@ public static class DebugSetup
         so.FindProperty("boss").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EnemyData>(Root + "/ScriptableObjects/Enemies/Boss_KageOni.asset");
         so.FindProperty("alphaButton").objectReferenceValue = alpha;
         so.FindProperty("bossButton").objectReferenceValue = boss;
+        so.FindProperty("geisha").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EnemyData>(Root + "/ScriptableObjects/Enemies/Boss_Geisha.asset");
+        so.FindProperty("geishaButton").objectReferenceValue = geisha;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         // Painéis de pausa continuam por cima

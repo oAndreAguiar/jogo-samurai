@@ -15,12 +15,17 @@ MonoBehaviour:
   idle:
     frames:
     - {fileID: 1855701312930463570, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
+    fps: 1
+    loop: 1
+  walk:
+    frames:
+    - {fileID: 1855701312930463570, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
     - {fileID: 1459074139081661792, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
     - {fileID: 2579000897509122258, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
     - {fileID: 8999252084626714164, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
     fps: 6
     loop: 1
-  walk:
+  run:
     frames:
     - {fileID: 69675328476553970, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
     - {fileID: 8808961871649208052, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
@@ -29,8 +34,9 @@ MonoBehaviour:
     - {fileID: 8740012873828093484, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
     - {fileID: 856053528716750862, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
     - {fileID: 5417256685724397616, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
-    fps: 9
+    fps: 11
     loop: 1
+  runSpeedThreshold: 1.2
   attack:
     frames:
     - {fileID: 2168193862550863670, guid: 969c7369e01b8033c620f51a0af3048a, type: 3}
