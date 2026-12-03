@@ -5,7 +5,8 @@ using UnityEngine.UI;
 /// <summary>
 /// Atalhos de teste: J chama o Oni Alfa, K chama o Boss 1 e L chama a Gueixa (boss da fase 2; apertar de novo deixa com 50% da vida e o 3º aperto mata) (também por botões na tela).
 /// Se ele já estiver em campo, apertar de novo mata ele.
-/// Ferramenta de desenvolvimento: tirar antes de publicar.
+/// Ferramenta de desenvolvimento: só existe no editor e na build de diagnóstico.
+/// Na build normal (Steam) o objeto se desliga sozinho, com os botões.
 /// </summary>
 public class DebugSummon : MonoBehaviour
 {
@@ -23,6 +24,12 @@ public class DebugSummon : MonoBehaviour
 
     private void Awake()
     {
+        // Debug.isDebugBuild é verdadeiro no editor e na build de diagnóstico
+        if (!Debug.isDebugBuild)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
         alphaButton.onClick.AddListener(ToggleAlpha);
         bossButton.onClick.AddListener(ToggleBoss);
         if (geishaButton != null) geishaButton.onClick.AddListener(ToggleGeisha);

@@ -96,7 +96,7 @@ Inspirado na tela de seleção do Pokébonk:
 - **Controle (futuro)**: o jogo é pensado para o Steam Deck, então tudo deve dar para fazer sem mouse quando o suporte a controle entrar.
 - **Mapa da fase**: tecla **M** (ou clicar no minimapa) abre o mapa inteiro, com o jogador, o Altar de Fusão, elites, guardião e chefe. O jogo pausa enquanto o mapa está aberto.
 - **Atalhos**: R ativa, C ultimate, G chamar guardião, M mapa, F fundir no altar, Esc volta/fecha (e leva ao menu nas telas de vitória e derrota).
-- **Atalhos de teste (temporários)**: J chama/mata o Oni Alfa, K chama/mata o Boss 1 (Kage-Oni) e L chama a Gueixa (boss da 2ª região): o 2º aperto deixa ela com 50% da vida (para ver a segunda fase) e o 3º mata, também por botões no canto superior esquerdo. Montados por **JogoJapones > Setup > Atalhos de teste** (`DebugSetup`). Tirar antes de publicar.
+- **Atalhos de teste (temporários)**: J chama/mata o Oni Alfa, K chama/mata o Boss 1 (Kage-Oni) e L chama a Gueixa (boss da 2ª região): o 2º aperto deixa ela com 50% da vida (para ver a segunda fase) e o 3º mata, também por botões no canto superior esquerdo. Montados por **JogoJapones > Setup > Atalhos de teste** (`DebugSetup`). Só funcionam no editor e na build de diagnóstico: na build normal (Steam) os atalhos, os botões e o texto de FPS/onda (`HordeDebugHUD`) se desligam sozinhos (`Debug.isDebugBuild`).
 - **Números de dano**: grandes, em amarelo e branco, saindo dos inimigos atingidos.
 
 ## 7. Estilo visual

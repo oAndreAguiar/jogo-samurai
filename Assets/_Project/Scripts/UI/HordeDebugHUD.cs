@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Texto provisório no canto da tela com tempo, onda, inimigos vivos e FPS.
-/// Serve para testar a horda até o HUD de verdade (etapa 7).
+/// Serve para testar a horda. Só aparece no editor e na build de diagnóstico.
 /// </summary>
 public class HordeDebugHUD : MonoBehaviour
 {
@@ -15,6 +15,15 @@ public class HordeDebugHUD : MonoBehaviour
 
     private float timer;
     private int frames;
+
+    private void Awake()
+    {
+        // Na build normal (Steam) o texto de teste some
+        if (!Debug.isDebugBuild)
+        {
+            gameObject.SetActive(false);
+        }
+    }
 
     private void Update()
     {
