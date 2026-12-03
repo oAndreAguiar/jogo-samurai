@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// Cria Test_PixelArt3D com: câmera de baixa resolução (PixelArtCamera) no mesmo ângulo do jogo,
 /// sol de fim de tarde com sombras, modelos 3D do kit de natureza (Quaternius, CC0) com luz em faixas
 /// e contorno, chão com a textura de grama da vila, algumas peças da vila em sprite, lanternas
-/// com luz e o ronin andando (WASD).
+/// com luz, raios de luz (tecla V liga/desliga) e o ronin andando (WASD).
 /// Menu: JogoJapones > Teste > Montar cena Pixel Art 3D
 /// </summary>
 public static class PixelArt3DSetup
@@ -60,6 +60,7 @@ public static class PixelArt3DSetup
         Transform player = BuildPlayer(spriteMat);
         BuildEnemies(spriteMat);
         BuildCamera(player);
+        BuildGodRays(player);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AssetDatabase.SaveAssets();
@@ -417,6 +418,23 @@ public static class PixelArt3DSetup
         SetField(pixelCam, "target", player);
         camObject.transform.rotation = Quaternion.Euler(49.6f, 0f, 0f);
         camObject.transform.position = player.position - camObject.transform.forward * 40f;
+    }
+
+    // ---------- Raios de luz ----------
+
+    private static void BuildGodRays(Transform player)
+    {
+        Material mat = GetOrCreateMaterial(MaterialsDir + "/M_GodRays.mat", Shader.Find("JogoJapones/GodRays"), m =>
+        {
+            m.SetColor("_Color", new Color(1f, 0.82f, 0.55f));
+            m.SetFloat("_Intensity", 0.022f);
+            m.SetFloat("_BeamScale", 2.2f);
+            m.SetFloat("_BeamThreshold", 0.3f);
+        });
+        GameObject go = new GameObject("GodRays");
+        GodRaysVolume volume = go.AddComponent<GodRaysVolume>();
+        SetField(volume, "material", mat);
+        SetField(volume, "follow", player);
     }
 
     // ---------- Utilidades ----------
