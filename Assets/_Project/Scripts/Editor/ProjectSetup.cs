@@ -12,7 +12,8 @@ using Unity.Cinemachine.TargetTracking;
 
 /// <summary>
 /// Script de Editor: configura o projeto para Windows (Steam) e monta a cena Prototype (etapas 0 a 7).
-/// Pode ser rodado de novo pelo menu "JogoJapones > Setup > ..." sem quebrar nada.
+/// ATENÇÃO: recriar as cenas apaga tudo que foi feito depois (vila, bosses, Fase 2...),
+/// por isso não há mais menu para isso.
 /// </summary>
 public static class ProjectSetup
 {
@@ -38,7 +39,6 @@ public static class ProjectSetup
         Debug.Log("[ProjectSetup] Setup concluído.");
     }
 
-    [MenuItem("JogoJapones/Setup/Criar pastas")]
     public static void CreateFolders()
     {
         foreach (string folder in Folders)
@@ -60,7 +60,6 @@ public static class ProjectSetup
         BuildWindows.ConfigurePlayer();
     }
 
-    [MenuItem("JogoJapones/Setup/Recriar cena Prototype")]
     public static void CreatePrototypeScene()
     {
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -1179,7 +1178,6 @@ public static class ProjectSetup
 
     private const string MenuScenePath = Root + "/Scenes/MainMenu.unity";
 
-    [MenuItem("JogoJapones/Setup/Recriar menu principal")]
     public static void CreateMainMenuScene()
     {
         GameCatalog catalog = CreateCatalog();
