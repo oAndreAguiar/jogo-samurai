@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// Atalhos de teste: J chama o Oni Alfa, K chama o Boss 1 e L chama a Gueixa (boss da fase 2) (também por botões na tela).
+/// Atalhos de teste: J chama o Oni Alfa, K chama o Boss 1 e L chama a Gueixa (boss da fase 2; apertar de novo deixa com 50% da vida e o 3º aperto mata) (também por botões na tela).
 /// Se ele já estiver em campo, apertar de novo mata ele.
 /// Ferramenta de desenvolvimento: tirar antes de publicar.
 /// </summary>
@@ -51,11 +51,12 @@ public class DebugSummon : MonoBehaviour
 
     public void ToggleGeisha()
     {
-        if (geisha != null) geishaInstance = Toggle(geishaInstance, geisha);
+        if (geisha != null) geishaInstance = Toggle(geishaInstance, geisha, true);
     }
 
     // Em campo: mata. Fora de campo: chama (fora da tela, como os outros).
-    private Enemy Toggle(Enemy current, EnemyData data)
+    // halfFirst: o 2º aperto deixa com metade da vida (para ver a segunda fase) e só o 3º mata.
+    private Enemy Toggle(Enemy current, EnemyData data, bool halfFirst = false)
     {
         if (Time.timeScale <= 0f)
         {
@@ -64,6 +65,12 @@ public class DebugSummon : MonoBehaviour
         // O pool reaproveita inimigos: confere se ainda é o mesmo
         if (current != null && current.IsAlive && current.Data == data)
         {
+            float half = current.MaxHealth * 0.5f;
+            if (halfFirst && current.CurrentHealth > half)
+            {
+                spawner.DamageEnemy(current, current.CurrentHealth - half + 1f);
+                return current;
+            }
             spawner.DamageEnemy(current, current.CurrentHealth + 1f);
             return null;
         }
