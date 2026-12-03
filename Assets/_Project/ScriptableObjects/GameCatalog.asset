@@ -18,6 +18,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9146143b318d62641ae24c941bf59fe8, type: 2}
   - {fileID: 11400000, guid: c7654e81aa63e724cb04557192ab8506, type: 2}
   - {fileID: 11400000, guid: 12dd1edb16d0deb48bf1348b3f69798a, type: 2}
+  - {fileID: 11400000, guid: 3038b8cc5b765abbb8760697d60a37f5, type: 2}
   upgrades:
   - {fileID: 11400000, guid: 824c58eec2194e24ebb0c10bf5131210, type: 2}
   - {fileID: 11400000, guid: 24f39987b64d3ce43bba6fea04dd5042, type: 2}
@@ -30,3 +31,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0a88502f24a24b64ca8694ad7fede02f, type: 2}
   recipes:
   - {fileID: 11400000, guid: 06a0bd2e74a95594cac23429c5cf7faa, type: 2}
+  regions:
+  - {fileID: 11400000, guid: f4d342bb05aa3b64cbfc474b8f0335cd, type: 2}
+  - {fileID: 11400000, guid: a182fa6ea721884428abd44f3b184f95, type: 2}

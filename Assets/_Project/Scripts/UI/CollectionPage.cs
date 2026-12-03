@@ -23,6 +23,8 @@ public class CollectionPage : MonoBehaviour
     [SerializeField] private Mode mode;
     [SerializeField] private GameCatalog catalog;
 
+    public GameCatalog Catalog => catalog;
+
     [Header("Grade")]
     [SerializeField] private Transform gridContent;
     [Tooltip("Modelo de item (desativado na cena); é copiado uma vez por entrada ao abrir.")]

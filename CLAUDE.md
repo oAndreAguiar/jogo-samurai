@@ -45,6 +45,11 @@ Partida completa no modo Clássico: Zona 1 → Zona 2 → Zona 3 → Santuário.
 - O jogador explora o mapa e pega itens, baús e pontos de interesse marcados no minimapa.
 - **Timer zerado**: o guardião aparece automaticamente, sem punição extra (decisão provisória de 23/11/2026, configurável). O timer para enquanto o guardião está em campo.
 
+### Fases no protótipo
+- **Jogar** no menu abre a escolha de fase (um botão por região da lista `regions` do `GameCatalog`, mais Voltar/Esc). A escolha fica em `RegionSelection` e o `ZoneController` usa ela; dando Play direto na cena `Prototype`, vale a região da cena (Fase 1).
+- **Fase 1**: `Region_BambooForest`, chefe Kage-Oni.
+- **Fase 2** (03/12/2026): `Region_Phase2` ("Bairro das Gueixas", nome provisório), montada por **JogoJapones > Setup > Fase 2 (Gueixa)** (`Phase2Setup`). Mesmo esquema da Fase 1 (Zona 1 → 2 → 3 → Santuário) e, por enquanto, as mesmas zonas, inimigos e mapa, porque ainda não há arte própria. Muda o chefe do Santuário (Gueixa do Vento, sem onda de choque: `bossAttackInterval = 0`) e a luz do Santuário. As duas fases estão liberadas; o desbloqueio aos poucos vem depois.
+
 ### Exemplo de regiões (provisório)
 Floresta de Bambu, Vila Costeira, Montanha Vulcânica, Templo Nevado, Cemitério de Youkais. Nomes, temas e inimigos serão definidos depois.
 

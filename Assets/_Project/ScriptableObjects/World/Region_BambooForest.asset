@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Region_BambooForest
   m_EditorClassIdentifier: Assembly-CSharp::RegionData
   displayName: Floresta de Bambu
+  menuLabel: Fase 1
   zones:
   - {fileID: 11400000, guid: 4ecaaab4a2db26d409e6b9ca0ffbd343, type: 2}
   - {fileID: 11400000, guid: 8ae1baa3d541ed945ad2dea0f29a05f7, type: 2}

@@ -55,6 +55,12 @@ public class BossAttack : MonoBehaviour
             boss.SpeedMultiplier = Mathf.Max(boss.SpeedMultiplier, region.enrageMultiplier);
         }
 
+        // Região sem onda de choque (ex.: a Gueixa, que luta de longe)
+        if (region.bossAttackInterval <= 0f)
+        {
+            return;
+        }
+
         float dt = Time.deltaTime;
 
         if (warningTimer >= 0f)

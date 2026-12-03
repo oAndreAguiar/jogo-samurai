@@ -57,6 +57,15 @@ public class ZoneController : MonoBehaviour
         spawner.EnemyKilled -= HandleEnemyKilled;
     }
 
+    private void Awake()
+    {
+        // Fase escolhida no menu (sem escolha, ex.: dando Play direto na cena, usa a da cena)
+        if (RegionSelection.Current != null)
+        {
+            region = RegionSelection.Current;
+        }
+    }
+
     private void Start()
     {
         StartZone(0);

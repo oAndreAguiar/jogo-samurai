@@ -9,6 +9,9 @@ public class RegionData : ScriptableObject
 {
     public string displayName = "Região";
 
+    [Tooltip("Texto curto mostrado na escolha de fase do menu.")]
+    public string menuLabel = "Fase";
+
     [Tooltip("Zonas jogadas em ordem antes do Santuário.")]
     public List<ZoneData> zones = new List<ZoneData>();
 
@@ -27,6 +30,7 @@ public class RegionData : ScriptableObject
     public Color sanctuaryAmbientColor = new Color(0.45f, 0.25f, 0.3f);
 
     [Header("Ataque do boss: onda de choque")]
+    [Tooltip("Segundos entre as ondas de choque (0 = o boss não usa onda de choque).")]
     public float bossAttackInterval = 5f;
     public float bossAttackRadius = 4.5f;
 
